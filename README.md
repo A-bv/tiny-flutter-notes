@@ -148,7 +148,8 @@ clearest way to see *how* this was built.
 
 ## Testing
 
-The full pyramid, all runnable with `flutter test`:
+The full pyramid. The unit, widget, and golden levels run with
+`flutter test`; the E2E runs with `flutter test integration_test`:
 
 | Level | Tool | What it covers |
 |---|---|---|
@@ -157,8 +158,9 @@ The full pyramid, all runnable with `flutter test`:
 | Golden | Alchemist | the list item's look, per sync status |
 | E2E | `integration_test` | create-a-note through the real app |
 
-CI runs format → analyze → test, and **gates coverage at 85% on
-hand-written source** (generated `*.g.dart` excluded).
+CI runs format → analyze → `flutter test` and **gates coverage at 85% on
+hand-written source** (generated `*.g.dart` excluded). The E2E is a local
+check, not yet wired into CI.
 
 ## Trade-offs
 
@@ -170,9 +172,10 @@ hand-written source** (generated `*.g.dart` excluded).
 - **A fake backend as the default** — the app is the artifact, not a
   server. The real dio client is built and tested; `--dart-define`
   switches to it.
-- **Last-write-wins** conflicts, additive pull — cross-device *deletion*
-  needs server-side tombstones, out of scope here and documented in
-  [decisions.md](docs/decisions.md).
+- **No edit conflicts, additive pull** — notes are immutable, so there is
+  nothing to merge; the pull only *adds* server notes the device hasn't
+  seen. Cross-device *deletion* needs server-side tombstones, out of scope
+  here and documented in [decisions.md](docs/decisions.md).
 
 ## More
 
