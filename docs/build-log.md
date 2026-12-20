@@ -6,7 +6,8 @@ matters — the popular Flutter framework it introduced.
 
 If you only read one doc to judge *how* this was made, read this one.
 
-> Commit names below are a snapshot of the history as of **2026-07-10**.
+> Commit names below are a snapshot of the history as of **2026-12-20**,
+> including the post-build polish and CI hardening at the end.
 > They describe the intent of each step; if the branch is ever rebased,
 > read them as the story, not as exact hashes.
 
@@ -140,6 +141,15 @@ before any screen sits on top of it.
 - `docs: README, build guide, decisions, and checklist` → the written docs
 - `chore: apply dart format` → final formatting pass
 
+### ✨ Polish & delivery — *non-TDD*
+Everything after the app was functionally complete, to make it a showcase:
+- `style: coherent colour theme and card-based list` → the green theme, cards, status pills (golden regenerated)
+- `docs: data-flow diagram, build log, OG banner, screenshots` → the README's hero banner, device shots, and the doc you're reading
+- `docs: badge row and an MIT license` → CI/coverage/platform badges, LICENSE
+- `ci: make the golden test pass on the Linux runner` → disable platform goldens in CI + a diffThreshold for sub-pixel curves
+- `ci: bump checkout to v5, then pin all actions to commit SHAs` → clears the Node 20 warning and hardens the pipeline against moved tags
+- `docs: correct the claims the shipped app can't back` → this honesty pass (fake backend, manual connectivity, no-conflict sync, migration status)
+
 ---
 
 ## Frameworks at a glance
@@ -162,7 +172,7 @@ before any screen sits on top of it.
 | 🔴 + 🟢 pairs | ~44 | a test, then the code that satisfies it |
 | 🟢 solo | 1 | theming (visual, not unit-tested) |
 | 🔵 refactor | 1 | cleanup, behaviour unchanged |
-| setup / ci / docs / chore | ~7 | non-TDD plumbing & writing |
+| setup / ci / docs / chore | ~15 | non-TDD plumbing, polish & writing |
 
 **The whole app is ~44 "describe it as a test → build it" pairs, stacked from
 the Note at the bottom up to the screens and safety nets at the top.**
