@@ -28,7 +28,7 @@ Legend: ✅ covered · ⚠️ partial · ❌ not covered.
 | Serialization (DTO) | `json_serializable`; hand-written fine for one type | ✅ |
 | Typed errors | Sealed failures / typed exceptions | ⚠️ (`ApiException` + `AsyncValue`) |
 | Offline-first | DB as source of truth + sync worker + tombstones | ✅ |
-| DB migrations | Versioned, generated migration tests | ⚠️ (schema v1, migration seam present) |
+| DB migrations | Versioned, generated migration tests | ❌ (schema v1 only; no MigrationStrategy seam yet) |
 
 ## UI / UX
 
@@ -96,9 +96,9 @@ analysis, CI, a README that explains. **→ All ✅ here.**
 
 **🟡 Important — good apps usually have these.** Real networking ✅,
 serialization ✅, offline-first ✅, accessibility ✅ (baseline), golden ✅,
-E2E ✅, global error handling ✅, DB migration seam ✅; navigation ⚠️,
+E2E ✅, global error handling ✅; navigation ⚠️,
 logging ⚠️; auth/secure storage ❌ (only with accounts), i18n ❌,
-responsive ❌.
+responsive ❌, DB migrations ❌ (schema v1 only).
 
 **⚪ Secondary — bonuses / ops maturity.** CD, flavors, feature flags,
 analytics, perf monitoring, push, background work, deep linking, cert
