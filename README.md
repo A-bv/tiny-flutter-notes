@@ -20,9 +20,14 @@ step-by-step build you can follow.
 ## What it does
 
 Write a note; it saves on the device instantly and uploads in the
-background. Go offline, keep writing — changes queue and flush the moment
-you reconnect. Delete a note and it disappears at once, reconciling with
-the server later. Reinstall and your notes come back.
+background. Delete a note and it disappears at once, reconciling with the
+server later.
+
+The offline-first machinery — queue writes while offline, flush on
+reconnect, restore from the server after a reinstall — is fully built and
+test-covered. In the shipped build it runs against an in-memory fake
+backend and a connectivity signal only the tests flip, so exercising
+those paths live needs a real backend (see **Architecture**).
 
 <p align="center">
   <img src=".github/screenshots/notes-list.png" width="280" alt="Notes list, each note synced from the server">
@@ -85,6 +90,13 @@ Three rules hold it together: the local database is the source of truth
 offline); dependencies point one way (ui → data → domain); and widgets
 hold no logic (a view decides *what* to show, a view model *how state
 changes*, the repository *the rules*).
+
+Two honest limits to read the diagrams by: the default `NoteApi` is an
+in-memory fake (swapped for the real dio client with
+`--dart-define=API_URL`), and `ConnectivityService` is a manual switch
+that only the tests flip. So the offline banner and sync-on-reconnect are
+proven by the tests, not reachable from the shipped UI — the sync engine
+is real, the way to go offline in the running app isn't built (by scope).
 
 ## How it was built with TDD
 
