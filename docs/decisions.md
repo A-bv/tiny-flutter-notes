@@ -17,8 +17,8 @@ belongs on the record.
 - Sync status is **text** ("Synced" / "Pending sync"), never colour or an
   icon alone; a golden test pins both states.
 - The offline and sync-failed banners are **live regions**: screen
-  readers announce them the moment they appear (locked in by a widget
-  test that asserts the `isLiveRegion` semantics flag).
+  readers announce them the moment they appear. A widget test pins this by
+  asserting the `isLiveRegion` semantics flag on the offline banner.
 - System font scaling is respected (nothing overrides the text scaler).
 
 **What a full pass would add:** `SemanticsRole` annotations, a real
@@ -28,8 +28,11 @@ not a skipped topic.
 
 ## Internationalization (i18n) — structure-ready, not implemented
 
-What exists: all user-facing strings live in the widgets, one place each,
-no concatenation — ready to be lifted into `.arb` files.
+What exists: user-facing strings live in one place each, ready to be
+lifted into `.arb` files — the screen labels in the widgets, the
+sync-error messages in `dio_error_mapper` (the one spot that builds a
+string by interpolation, and the one that would move into `l10n` with
+them).
 
 **Why deferred:** full i18n turns every label into `l10n.someKey` and adds
 generated files and indirection everywhere. That machinery would hurt the
@@ -57,26 +60,28 @@ on purpose:
 - **get_it / injectable.** A runtime service locator can fail at runtime
   if mis-wired; Riverpod resolves the graph at compile time and does DI
   *and* state. One tool instead of two.
-- **Either / fpdart / dartz.** Dart 3 sealed classes and a typed
-  `ApiException`, plus `AsyncValue` for action state, cover failures
-  natively. dartz is abandoned; fpdart's v2 is stalled.
+- **Either / fpdart / dartz.** A typed `ApiException` plus `AsyncValue`
+  for action state cover failures natively; a Dart 3 sealed `Result` would
+  earn its place only if the data layer grew richer failure modes — it
+  isn't used yet. dartz is abandoned; fpdart's v2 is stalled.
 - **A mocking framework (mockito).** Hand-written fakes (`FakeNoteApi`, a
   recording dio interceptor) are shorter and have no generated magic at
   this scale — the same choice the reference project made with its
   `URLProtocolStub`.
 
-## Sync scope — last-write-wins, additive pull
+## Sync scope — no edit conflicts, additive pull
 
 A sync pass pushes pending notes, flushes tombstoned deletions, then
 pulls any server notes the device hasn't seen. The pull is **additive**:
 a deletion made on another device does not propagate here, because that
-needs server-side tombstones or version vectors. Conflicts are
-**last-write-wins** — the newest save of a row replaces the old one. Both
-are honest limits for a two-screen showcase, and both are stated in the
-README rather than hidden.
+needs server-side tombstones or version vectors. There are no edit
+conflicts to merge either — a note is immutable once created (only its
+sync status changes), so nothing on the device competes with the server.
+Both are honest limits for a two-screen showcase, stated in the README
+rather than hidden.
 
 ## Already covered in the README
 
 The headline trade-offs (Riverpod over Bloc, why Drift, why a fake
-backend, last-write-wins) live in the [README](../README.md) because they
-are part of the pitch, not the back office.
+backend, the no-conflict additive sync) live in the [README](../README.md)
+because they are part of the pitch, not the back office.
