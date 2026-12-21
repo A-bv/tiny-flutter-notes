@@ -14,7 +14,10 @@ class _EmptyListViewModel extends NotesListViewModel {
 }
 
 void main() {
-  testWidgets('shows a banner when a background sync fails', (tester) async {
+  testWidgets('announces a failed background sync to screen readers', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -30,6 +33,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('server rejected'), findsOneWidget);
+    final banner = find.textContaining('server rejected');
+    expect(banner, findsOneWidget);
+    // A live region so a screen reader announces the failure at once.
+    expect(tester.getSemantics(banner).flagsCollection.isLiveRegion, isTrue);
+    handle.dispose();
   });
 }

@@ -17,8 +17,8 @@ belongs on the record.
 - Sync status is **text** ("Synced" / "Pending sync"), never colour or an
   icon alone; a golden test pins both states.
 - The offline and sync-failed banners are **live regions**: screen
-  readers announce them the moment they appear. A widget test pins this by
-  asserting the `isLiveRegion` semantics flag on the offline banner.
+  readers announce them the moment they appear. Widget tests pin this by
+  asserting the `isLiveRegion` semantics flag on both banners.
 - System font scaling is respected (nothing overrides the text scaler).
 
 **What a full pass would add:** `SemanticsRole` annotations, a real
