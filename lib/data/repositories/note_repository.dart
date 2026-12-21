@@ -55,9 +55,9 @@ class NoteRepository {
     );
   }
 
-  /// Creates a note from [text] and stores it locally as `pending`, so
-  /// the list updates instantly. Uploading happens later, once the
-  /// syncing behaviour is built.
+  /// Creates a note from [text] and stores it locally as `pending`, so the
+  /// list updates instantly, then kicks off a background sync when online.
+  /// The upload never blocks the save.
   Future<void> createNote(String text) async {
     final body = text.trim();
     if (body.isEmpty) {
