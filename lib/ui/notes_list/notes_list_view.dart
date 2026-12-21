@@ -86,7 +86,7 @@ class _ErrorState extends StatelessWidget {
         padding: EdgeInsets.all(24),
         child: Text(
           "Something went wrong loading your notes. They're safe on this "
-          'device — pull to refresh or reopen the app.',
+          'device — reopen the app to try again.',
           textAlign: TextAlign.center,
         ),
       ),
