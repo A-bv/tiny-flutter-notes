@@ -69,6 +69,12 @@ class DatabaseService extends _$DatabaseService {
   /// Returns every stored row regardless of status, so a pull can tell
   /// which server notes this device already has.
   Future<List<LocalNote>> allNotes() => select(localNotes).get();
+
+  /// Returns the row with the given [id], or null if none — the way a
+  /// delete reads a note's current sync status instead of trusting a
+  /// possibly-stale snapshot from the UI.
+  Future<LocalNote?> findById(String id) =>
+      (select(localNotes)..where((n) => n.id.equals(id))).getSingleOrNull();
 }
 
 QueryExecutor _open() => driftDatabase(name: 'field_notes');
