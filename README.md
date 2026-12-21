@@ -149,7 +149,8 @@ clearest way to see *how* this was built.
 ## Testing
 
 The full pyramid. The unit, widget, and golden levels run with
-`flutter test`; the E2E runs with `flutter test integration_test`:
+`flutter test`; the E2E runs on a device or simulator with
+`flutter test integration_test`:
 
 | Level | Tool | What it covers |
 |---|---|---|
