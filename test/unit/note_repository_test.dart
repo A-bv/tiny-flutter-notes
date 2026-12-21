@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:field_notes/data/repositories/note_repository.dart';
 import 'package:field_notes/data/services/connectivity_service.dart';
 import 'package:field_notes/data/services/database_service.dart';
@@ -189,4 +191,52 @@ void main() {
 
     expect(api.uploaded.single.text, 'Buy milk');
   });
+
+  test('deleting a note while its upload is in flight does not bring it '
+      'back', () async {
+    final uploadGate = Completer<void>();
+    final gatedApi = _GatedNoteApi(uploadGate.future);
+    final repo = NoteRepository(
+      database: db,
+      api: gatedApi,
+      connectivity: connectivity,
+    );
+    addTearDown(repo.dispose);
+
+    await repo.createNote('Buy milk'); // triggers a sync that parks in upload
+    await pumpEventQueue(); // let the sync reach the gated upload
+    final note = (await repo.watchNotes().first).single;
+
+    final deletion = repo.deleteNote(note); // delete mid-upload
+    uploadGate.complete(); // release the upload
+    await deletion;
+    await repo.syncPending(); // a further pass that could re-pull it
+    await pumpEventQueue();
+
+    expect(await repo.watchNotes().first, isEmpty);
+    expect(await db.allNotes(), isEmpty);
+  });
+}
+
+/// A [NoteApi] whose [upload] blocks on a gate, so a test can hold a note
+/// "in flight" and delete it while the upload is still running.
+class _GatedNoteApi implements NoteApi {
+  _GatedNoteApi(this._uploadGate);
+
+  final Future<void> _uploadGate;
+  final List<Note> remote = <Note>[];
+
+  @override
+  Future<void> upload(Note note) async {
+    await _uploadGate;
+    remote
+      ..removeWhere((n) => n.id == note.id)
+      ..add(note);
+  }
+
+  @override
+  Future<void> delete(String id) async => remote.removeWhere((n) => n.id == id);
+
+  @override
+  Future<List<Note>> fetchAll() async => List<Note>.of(remote);
 }
