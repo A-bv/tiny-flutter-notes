@@ -2,11 +2,11 @@
 
 ![Field Notes](.github/field-notes-og.png)
 
-A deliberately small Flutter app that does everything a real app does —
-offline storage, background sync, networking, theming, accessibility,
-the full test pyramid — and nothing it doesn't. Every line was written
-**test-first**, one behavior per commit, so the git history reads as a
-step-by-step build you can follow.
+A deliberately small Flutter app with the pieces a real app has: offline
+storage, background sync, networking, theming, accessibility, and a full
+test pyramid. Nearly every behaviour was written **test-first**, one at a
+time, so the git history reads as a step-by-step build you can follow. The
+theme and the commits tagged `(non-TDD)` are the exceptions.
 
 <p align="center">
   <a href="https://github.com/A-bv/tiny-flutter-notes/actions/workflows/ci.yaml"><img src="https://github.com/A-bv/tiny-flutter-notes/actions/workflows/ci.yaml/badge.svg" alt="CI"></a>
@@ -120,11 +120,12 @@ git history makes every step visible:
 - 🟢 **`feat:`** — write the least code that makes it pass.
 - 🔵 **`refactor:`** — clean up while the tests stay green.
 
-Nothing is written unless a test asked for it. Infrastructure commits
-(scaffold, CI, docs) are tagged `(non-TDD)` so the test-first spine is
-unambiguous.
+Almost nothing is written unless a test asked for it. The theme (visual,
+not unit-tested) and the infrastructure commits (scaffold, CI, docs,
+tagged `(non-TDD)`) are the exceptions, so the test-first spine stays
+clear.
 
-Here is one full cycle — *"a sync must do nothing while offline"*:
+Here is one full cycle, *"a sync must do nothing while offline"*:
 
 🔴 the failing test:
 
@@ -144,14 +145,14 @@ test('syncPending does nothing while offline', () async {
 🟢 the code that makes it pass:
 
 ```dart
-Future<void> _syncOnce() async {
+Future<void> syncPending() async {
   if (!_connectivity.isOnline) return; // ← added
   ...
 }
 ```
 
 Each collaborator (the note API, connectivity) enters the codebase only
-in the cycle whose test first needs it — so the design is pulled into
+in the cycle whose test first needs it, so the design is pulled into
 existence by the tests, not sketched up front.
 
 📖 **[Read the full build log →](docs/build-log.md)** — every commit
