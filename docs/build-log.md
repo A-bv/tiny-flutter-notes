@@ -1,4 +1,4 @@
-# Build log — the test-first build, layer by layer
+# Build log: the test-first build, layer by layer
 
 Field Notes was built **test-first (TDD)**, from the inside out. This file
 maps that build: each behavior, the layer it belongs to, and, where it
@@ -44,14 +44,14 @@ depends on the ones below:
 ⑨ Safety nets     golden test, end-to-end test, crash-catchers
 ```
 
-The riskiest logic — the offline-first brain — is built and proven early,
+The riskiest logic, the offline-first brain, is built and proven early,
 before any screen sits on top of it.
 
 ---
 
 ## Every feature, by layer
 
-### 🏗️ Setup — *non-TDD*
+### 🏗️ Setup: *non-TDD*
 - `chore: scaffold the Flutter app` → the empty project
 - `chore: strict lints and a clean slate` → **very_good_analysis** rules; demo removed
 - `ci: format, analyze, and test on every push` → CI re-runs everything on each change
@@ -60,8 +60,8 @@ before any screen sits on top of it.
 - 🔴🟢 `add the Note value object` → the note's shape (id, text, date, status) + value equality
 - 🔴🟢 `add Note.copyWith` → make a modified copy (flip a note's sync status)
 
-### ② 💾 Persistence — Drift database
-> **Framework: Drift** — a local, reactive SQL database. Goal: keep notes on
+### ② 💾 Persistence, Drift database
+> **Framework: Drift**: a local, reactive SQL database. Goal: keep notes on
 > the device and *stream* changes so the UI updates itself.
 - 🔴🟢 `persist notes in a Drift database` → the on-device database
 - 🔴🟢 `upsert notes with insert-or-replace` → save a note / update it in place
@@ -70,9 +70,9 @@ before any screen sits on top of it.
 - 🔴🟢 `query pending rows and all rows` → the queues the sync engine reads
 - `chore: satisfy the linter in the database tests` → *(non-TDD tidy)*
 
-### ③ 🧠 The brain — offline-first logic
+### ③ 🧠 The brain, offline-first logic
 > The rules that coordinate phone and server. The biggest, most important
-> chunk — and it depends on no UI.
+> chunk, and it depends on no UI.
 - 🔴🟢 `create notes offline-first` → save to the phone instantly
 - 🔴🟢 `guard the empty-note invariant` → refuse blank notes
 - 🔴🟢 `upload pending notes through the NoteApi seam` → push a note to the server
@@ -90,8 +90,8 @@ before any screen sits on top of it.
 - 🔴🟢 `serialize notes to JSON with a DTO` → note → the JSON the server speaks
 - 🔴🟢 `parse server JSON into domain notes` → JSON → note (marked synced)
 
-### ⑤ 🌐 Networking — dio
-> **Framework: dio** — the standard HTTP client. Goal: talk to the server.
+### ⑤ 🌐 Networking, dio
+> **Framework: dio**: the standard HTTP client. Goal: talk to the server.
 > Built against a recording interceptor, so no live server is needed to test.
 - 🔴🟢 `POST notes with a dio HTTP client` → send a note over real HTTP
 - 🔴🟢 `GET and map the server's notes` → fetch notes from the server
@@ -100,8 +100,8 @@ before any screen sits on top of it.
 - 🔴🟢 `translate dio failures into ApiExceptions` → crashes → friendly messages
 - 🔵 `refactor: extract the dio error mapper and a guard` → *(cleanup, no behavior change)*
 
-### ⑥ 🔌 Wiring — Riverpod
-> **Framework: Riverpod** — the leading modern state-management + dependency-
+### ⑥ 🔌 Wiring, Riverpod
+> **Framework: Riverpod**: the leading modern state-management + dependency-
 > injection framework (chosen over Bloc / Provider / GetX). Goal: hold app
 > state, rebuild the UI reactively, and wire dependencies so tests can swap
 > any of them.
@@ -113,7 +113,7 @@ before any screen sits on top of it.
 - 🔴🟢 `ignore a save already in flight` → no accidental double-save
 
 ### ⑦ 📱 Screens
-> Built with **flutter_test**'s widget tester — real frames, real taps.
+> Built with **flutter_test**'s widget tester, real frames, real taps.
 - 🔴🟢 `render a note as a list item` → a note row (text + Pending/Synced)
 - 🔴🟢 `show the notes list and empty state` → the list + "No notes yet"
 - 🔴🟢 `show an error state instead of a stuck spinner` → a real error message
@@ -136,12 +136,12 @@ before any screen sits on top of it.
   whole app like a user (type → save → see it appear)
 - 🔴🟢 `catch every uncaught error and lock portrait` → crash-catchers + portrait lock
 
-### 📚 Finishing — *non-TDD*
+### 📚 Finishing: *non-TDD*
 - `ci: gate coverage at 85% on hand-written source` → tests must cover 85%+ or CI fails
 - `docs: README, build guide, decisions, and checklist` → the written docs
 - `chore: apply dart format` → final formatting pass
 
-### ✨ Polish & delivery — *non-TDD*
+### ✨ Polish & delivery: *non-TDD*
 Everything after the app was functionally complete, to make it a showcase:
 - `style: coherent colour theme and card-based list` → the green theme, cards, status pills (golden regenerated)
 - `docs: data-flow diagram, build log, OG banner, screenshots` → the README's hero banner, device shots, and the doc you're reading

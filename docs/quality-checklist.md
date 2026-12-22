@@ -2,7 +2,7 @@
 
 Every element that goes into a high-quality Flutter app: what it's for,
 the current best practice, and whether this app covers it. Most ❌ are
-normal for a two-screen showcase — the point is knowing they exist and
+normal for a two-screen showcase. The point is knowing they exist and
 which tier they sit in.
 
 Legend: ✅ covered · ⚠️ partial · ❌ not covered.
@@ -83,24 +83,24 @@ Legend: ✅ covered · ⚠️ partial · ❌ not covered.
 
 ---
 
-## Priority map — what actually matters
+## Priority map: what actually matters
 
 A tech lead's job is knowing which tier each element sits in and
-activating it at the right time — not stacking all of them into a
+activating it at the right time, not stacking all of them into a
 two-screen app.
 
-**🔴 Essential — missing one is a red flag.** Layered architecture, state
+**🔴 Essential, missing one is a red flag.** Layered architecture, state
 management, DI, immutable models, async + error handling, designed screen
 states, persistence, theming + dark mode, unit + widget tests, static
 analysis, CI, a README that explains. **→ All ✅ here.**
 
-**🟡 Important — good apps usually have these.** Real networking ✅,
+**🟡 Important, good apps usually have these.** Real networking ✅,
 serialization ✅, offline-first ✅, accessibility ✅ (baseline), golden ✅,
 E2E ✅ (not run in CI), global error handling ✅; navigation ⚠️,
 logging ⚠️; auth/secure storage ❌ (only with accounts), i18n ❌,
 responsive ❌, DB migrations ❌ (schema v1 only).
 
-**⚪ Secondary — bonuses / ops maturity.** CD, flavors, feature flags,
+**⚪ Secondary, bonuses / ops maturity.** CD, flavors, feature flags,
 analytics, perf monitoring, push, background work, deep linking, cert
-pinning, formal design system, modularization — all ❌ here, all
+pinning, formal design system, modularization, all ❌ here, all
 documented rather than built.
