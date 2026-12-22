@@ -155,9 +155,9 @@ Each collaborator (the note API, connectivity) enters the codebase only
 in the cycle whose test first needs it, so the design is pulled into
 existence by the tests, not sketched up front.
 
-📖 **[Read the full build log →](docs/build-log.md)** — every commit
-classified by layer, with the framework each one introduced. It's the
-clearest way to see *how* this was built.
+📖 **[Read the full build log →](docs/build-log.md)**. It maps the
+test-first build layer by layer, with the framework each layer introduced,
+and is the clearest way to see *how* this was built.
 
 ## Testing
 
@@ -193,7 +193,7 @@ check, not yet wired into CI.
 
 ## More
 
-- [docs/build-log.md](docs/build-log.md) — every commit classified by layer, and which framework each introduced.
+- [docs/build-log.md](docs/build-log.md) — the test-first build, layer by layer, and which framework each one introduced.
 - [docs/BUILD_GUIDE.md](docs/BUILD_GUIDE.md) — build this app from scratch, step by step.
 - [docs/decisions.md](docs/decisions.md) — what was deliberately *not* built, and why.
 - [docs/quality-checklist.md](docs/quality-checklist.md) — every element of a high-quality Flutter app, and where this one stands.

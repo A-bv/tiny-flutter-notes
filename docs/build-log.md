@@ -1,15 +1,15 @@
-# Build log — how this app was built, commit by commit
+# Build log — the test-first build, layer by layer
 
 Field Notes was built **test-first (TDD)**, from the inside out. This file
-is the map: every feature, the layer it belongs to, and — where it
-matters — the popular Flutter framework it introduced.
+maps that build: each behaviour, the layer it belongs to, and, where it
+matters, the Flutter framework it introduced. The later polish, CI, and
+review commits are summarised at the end, not listed one by one.
 
 If you only read one doc to judge *how* this was made, read this one.
 
-> Commit names below are a snapshot of the history as of **2026-12-20**,
-> including the post-build polish and CI hardening at the end.
-> They describe the intent of each step; if the branch is ever rebased,
-> read them as the story, not as exact hashes.
+> The commit names below are a snapshot as of **2026-12-22**. They describe
+> the intent of each step. If the branch is ever rebased, read them as the
+> story, not as exact hashes.
 
 ---
 
@@ -148,7 +148,8 @@ Everything after the app was functionally complete, to make it a showcase:
 - `docs: badge row and an MIT license` → CI/coverage/platform badges, LICENSE
 - `ci: make the golden test pass on the Linux runner` → disable platform goldens in CI + a diffThreshold for sub-pixel curves
 - `ci: bump checkout to v5, then pin all actions to commit SHAs` → clears the Node 20 warning and hardens the pipeline against moved tags
-- `docs: correct the claims the shipped app can't back` → this honesty pass (fake backend, manual connectivity, no-conflict sync, migration status)
+- `docs: correct the claims the shipped app can't back` → an honesty pass (fake backend, manual connectivity, no-conflict sync, migration status)
+- a review-driven pass (🔴🟢 delete-during-sync fix, architecture section matched to the code, and the doc corrections this log is part of)
 
 ---
 
@@ -169,10 +170,12 @@ Everything after the app was functionally complete, to make it a showcase:
 
 | Type | Count | Meaning |
 |---|---|---|
-| 🔴 + 🟢 pairs | ~44 | a test, then the code that satisfies it |
+| 🔴 + 🟢 pairs | ~46 | a test, then the code that satisfies it |
 | 🟢 solo | 1 | theming (visual, not unit-tested) |
 | 🔵 refactor | 1 | cleanup, behaviour unchanged |
-| setup / ci / docs / chore | ~15 | non-TDD plumbing, polish & writing |
+| setup / ci / docs / chore | ~29 | non-TDD plumbing, polish, docs, and review fixes |
 
-**The whole app is ~44 "describe it as a test → build it" pairs, stacked from
-the Note at the bottom up to the screens and safety nets at the top.**
+Counts drift as the branch grows; run `git log --oneline` for the exact
+tally. The spine is the ~46 "describe it as a test, then build it" pairs,
+stacked from the Note at the bottom up to the screens and safety nets at
+the top.
