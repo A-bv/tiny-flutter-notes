@@ -107,42 +107,55 @@ class NoteRepository {
 
   Future<void> _syncOnce() async {
     if (!_connectivity.isOnline) return;
+    String? failure;
     try {
-      final toUpload = await _db.pendingNotes(SyncStatus.pending.name);
-      for (final row in toUpload) {
-        final note = _toDomain(row);
-        await _api.upload(note);
-        // Mark synced only while still pending: a delete may have
-        // tombstoned this row mid-upload, and that tombstone must win.
-        await _db.markStatus(
-          row.id,
-          from: SyncStatus.pending.name,
-          to: SyncStatus.synced.name,
-        );
+      // Upload each pending note on its own: one note the server refuses
+      // is skipped (it stays pending for the next pass) and does not block
+      // the rest, the deletions, or the pull.
+      for (final row in await _db.pendingNotes(SyncStatus.pending.name)) {
+        try {
+          final note = _toDomain(row);
+          await _api.upload(note);
+          // Mark synced only while still pending: a delete may have
+          // tombstoned this row mid-upload, and that tombstone must win.
+          await _db.markStatus(
+            row.id,
+            from: SyncStatus.pending.name,
+            to: SyncStatus.synced.name,
+          );
+        } on ApiException catch (error) {
+          failure = error.message;
+        }
       }
-      final toDelete = await _db.pendingNotes(SyncStatus.pendingDeletion.name);
-      for (final row in toDelete) {
-        await _api.delete(row.id);
-        await _db.deleteById(row.id);
+      // Flush each tombstone on its own, for the same reason.
+      for (final row in await _db.pendingNotes(
+        SyncStatus.pendingDeletion.name,
+      )) {
+        try {
+          await _api.delete(row.id);
+          await _db.deleteById(row.id);
+        } on ApiException catch (error) {
+          failure = error.message;
+        }
       }
       // Pull: adopt server notes this device has never seen. Additive on
-      // purpose — at last-write-wins scope, deletions made elsewhere do
-      // not propagate here (that needs server-side tombstones).
+      // purpose: a deletion made elsewhere does not propagate here (that
+      // needs server-side tombstones).
       final known = (await _db.allNotes()).map((row) => row.id).toSet();
       for (final note in await _api.fetchAll()) {
         if (!known.contains(note.id)) {
           await _db.upsert(_toCompanion(note));
         }
       }
-      _report(null);
     } on ApiException catch (error) {
-      _report(error.message);
-    } on Object catch (error) {
-      // Anything unexpected (a database fault, a bug) surfaces on the
-      // banner rather than becoming an uncaught async error — these run
-      // fire-and-forget, so there is no caller to catch them.
-      _report('Sync failed: $error');
+      // Only the pull reaches here; upload and delete handle their own.
+      failure = error.message;
+    } on Object {
+      // Anything unexpected (a database fault, a bug) must not become an
+      // uncaught async error. Surface a generic message and retry later.
+      failure = 'Sync failed. It will retry.';
     }
+    _report(failure);
   }
 
   void _report(String? message) {
