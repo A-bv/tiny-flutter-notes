@@ -265,6 +265,25 @@ void main() {
     expect(await repo.watchNotes().first, isEmpty);
     expect(api.remote, isEmpty); // the server copy is gone, not left to re-pull
   });
+
+  test('a note the server keeps rejecting does not block the others', () async {
+    connectivity.isOnline = false;
+    final api = _RejectOneApi(rejectText: 'poison');
+    final repo = NoteRepository(
+      database: db,
+      api: api,
+      connectivity: connectivity,
+    );
+    addTearDown(repo.dispose);
+
+    await repo.createNote('poison'); // the server will always reject this one
+    await repo.createNote('good'); // this one must still get through
+    connectivity.isOnline = true;
+    await repo.syncPending();
+    await pumpEventQueue();
+
+    expect(api.uploaded.map((n) => n.text), contains('good'));
+  });
 }
 
 /// A [NoteApi] whose [upload] blocks on a gate, so a test can hold a note
@@ -278,6 +297,31 @@ class _GatedNoteApi implements NoteApi {
   @override
   Future<void> upload(Note note) async {
     await _uploadGate;
+    remote
+      ..removeWhere((n) => n.id == note.id)
+      ..add(note);
+  }
+
+  @override
+  Future<void> delete(String id) async => remote.removeWhere((n) => n.id == id);
+
+  @override
+  Future<List<Note>> fetchAll() async => List<Note>.of(remote);
+}
+
+/// A [NoteApi] that rejects the upload of one note (by text) every time and
+/// accepts the rest, to prove one bad record does not block a whole pass.
+class _RejectOneApi implements NoteApi {
+  _RejectOneApi({required this.rejectText});
+
+  final String rejectText;
+  final List<Note> uploaded = <Note>[];
+  final List<Note> remote = <Note>[];
+
+  @override
+  Future<void> upload(Note note) async {
+    if (note.text == rejectText) throw const ApiException('rejected');
+    uploaded.add(note);
     remote
       ..removeWhere((n) => n.id == note.id)
       ..add(note);
