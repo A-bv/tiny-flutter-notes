@@ -81,10 +81,10 @@ class NoteRepository {
   /// Deletes the note with [note]'s id.
   ///
   /// Tombstones the row at once so the note leaves the list immediately,
-  /// then lets the sync worker reconcile with the server. Every delete is
-  /// a tombstone — even a note the server may never have received —
-  /// because a DELETE of an unknown id counts as success, so no copy is
-  /// ever left on the server to be pulled back.
+  /// then lets the sync worker reconcile with the server. Every delete is a
+  /// tombstone, even a note the server may never have received, because a
+  /// DELETE of an unknown id counts as success. Once that delete goes
+  /// through, no copy is left on the server to be pulled back.
   Future<void> deleteNote(Note note) async {
     await _db.upsert(
       _toCompanion(note.copyWith(syncStatus: SyncStatus.pendingDeletion)),

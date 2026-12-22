@@ -104,7 +104,8 @@ How a note travels after you tap Save:
                                │       └─▶ stream  database it watches.
                                │
                                └──▶ NoteApi ──▶ server   in the background,
-                                    (dio)                "pending" turns "synced".
+                                    fake by default,     "pending" turns "synced".
+                                    dio with API_URL
 ```
 
 What the UI reads. The notes come from the local database. The repository
@@ -117,9 +118,8 @@ Two limits to read this by. The default `NoteApi` is an in-memory fake.
 `--dart-define=API_URL` swaps in the real dio client. `ConnectivityService`
 is a manual switch, and nothing in `lib/` flips it, even with `API_URL`
 set. So the sync worker is built and tested, but in the running app the
-offline banner never appears and the reconnect flush never fires, because
-nothing flips `isOnline`. A failed upload still retries, on the next save
-or at the next launch.
+offline banner never appears and the reconnect flush never fires. A failed
+upload still retries, on the next save or at the next launch.
 
 ## How it was built with TDD
 
