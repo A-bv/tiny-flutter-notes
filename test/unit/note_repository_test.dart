@@ -216,6 +216,56 @@ void main() {
     expect(await repo.watchNotes().first, isEmpty);
     expect(await db.allNotes(), isEmpty);
   });
+
+  test('deleteNote hides the note at once, even while an upload is in '
+      'flight', () async {
+    final uploadGate = Completer<void>();
+    final gatedApi = _GatedNoteApi(uploadGate.future);
+    final repo = NoteRepository(
+      database: db,
+      api: gatedApi,
+      connectivity: connectivity,
+    );
+    addTearDown(repo.dispose);
+
+    await repo.createNote('Buy milk');
+    await pumpEventQueue(); // the sync is now parked in the gated upload
+    final note = (await repo.watchNotes().first).single;
+
+    final deletion = repo.deleteNote(note);
+    // Gone from the list before the upload is even released.
+    expect(await repo.watchNotes().first, isEmpty);
+
+    uploadGate.complete();
+    await deletion;
+    await repo.syncPending();
+    await pumpEventQueue();
+    expect(await repo.watchNotes().first, isEmpty);
+  });
+
+  test('a delete after a lost upload response still removes the server '
+      'copy', () async {
+    final api = _StoreThenFailApi();
+    final repo = NoteRepository(
+      database: db,
+      api: api,
+      connectivity: connectivity,
+    );
+    addTearDown(repo.dispose);
+
+    await repo.createNote('Buy milk'); // upload stores it, then loses the reply
+    await pumpEventQueue();
+    final note = (await repo.watchNotes().first).single;
+    expect(note.syncStatus, SyncStatus.pending); // still pending locally
+    expect(api.remote, hasLength(1)); // but the server kept it
+
+    await repo.deleteNote(note);
+    await repo.syncPending();
+    await pumpEventQueue();
+
+    expect(await repo.watchNotes().first, isEmpty);
+    expect(api.remote, isEmpty); // the server copy is gone, not left to re-pull
+  });
 }
 
 /// A [NoteApi] whose [upload] blocks on a gate, so a test can hold a note
@@ -232,6 +282,27 @@ class _GatedNoteApi implements NoteApi {
     remote
       ..removeWhere((n) => n.id == note.id)
       ..add(note);
+  }
+
+  @override
+  Future<void> delete(String id) async => remote.removeWhere((n) => n.id == id);
+
+  @override
+  Future<List<Note>> fetchAll() async => List<Note>.of(remote);
+}
+
+/// A [NoteApi] whose [upload] stores the note but always throws, as if the
+/// server kept every note and only the response was ever lost (a timeout).
+/// So a note stays `pending` locally while the server really has it.
+class _StoreThenFailApi implements NoteApi {
+  final List<Note> remote = <Note>[];
+
+  @override
+  Future<void> upload(Note note) async {
+    remote
+      ..removeWhere((n) => n.id == note.id)
+      ..add(note);
+    throw const ApiException('response lost');
   }
 
   @override
