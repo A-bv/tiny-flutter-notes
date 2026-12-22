@@ -50,7 +50,7 @@ class HttpNoteApi implements NoteApi {
   });
 
   /// Runs a dio [call], turning any DioException into a mapped
-  /// [ApiException] so the boundary only ever throws typed failures.
+  /// [ApiException], so a dio failure crosses the boundary already typed.
   Future<T> _guard<T>(Future<T> Function() call) async {
     try {
       return await call();

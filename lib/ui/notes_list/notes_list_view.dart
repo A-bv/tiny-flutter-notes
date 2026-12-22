@@ -9,7 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// The notes list screen: the app's home.
 ///
 /// It watches the list view model and renders one state at a time —
-/// loading, data (the list or an empty message), and, next, error.
+/// loading, data (the list or an empty message), and error.
 class NotesListView extends ConsumerWidget {
   /// Creates the list screen.
   const NotesListView({super.key});
