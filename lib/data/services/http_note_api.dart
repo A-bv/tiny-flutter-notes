@@ -22,8 +22,16 @@ class HttpNoteApi implements NoteApi {
   );
 
   @override
-  Future<void> delete(String id) =>
-      _guard(() => _dio.delete<void>('/notes/$id'));
+  Future<void> delete(String id) => _guard(() async {
+    try {
+      await _dio.delete<void>('/notes/$id');
+    } on DioException catch (error) {
+      // A note the server never had, or already deleted, is success for
+      // us: the goal is only that this id no longer exists on the server.
+      if (error.response?.statusCode == 404) return;
+      rethrow;
+    }
+  });
 
   @override
   Future<List<Note>> fetchAll() => _guard(() async {

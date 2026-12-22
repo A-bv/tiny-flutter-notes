@@ -79,37 +79,16 @@ class NoteRepository {
 
   /// Deletes the note with [note]'s id.
   ///
-  /// Serialized behind the sync queue so it can never interleave with an
-  /// in-flight upload of the same note — by the time it runs, the stored
-  /// status tells the truth, not the possibly-stale UI snapshot. A note
-  /// the server already has is tombstoned for the sync worker to remove;
-  /// one the server never saw is dropped from the device outright.
-  Future<void> deleteNote(Note note) {
-    final work = _syncQueue.then((_) => _deleteOnce(note.id));
-    _syncQueue = work.then((_) {}, onError: (Object _) {});
-    return work;
-  }
-
-  Future<void> _deleteOnce(String id) async {
-    final row = await _db.findById(id);
-    if (row == null) return;
-    final status =
-        SyncStatus.values.asNameMap()[row.syncStatus] ?? SyncStatus.pending;
-    if (status == SyncStatus.synced) {
-      // The server has it: keep the row as a tombstone for the sync worker
-      // and hide it from the list right away.
-      await _db.upsert(
-        _toCompanion(
-          _toDomain(row).copyWith(syncStatus: SyncStatus.pendingDeletion),
-        ),
-      );
-      if (_connectivity.isOnline) unawaited(syncPending());
-    } else if (status == SyncStatus.pending) {
-      // Serialized after any running sync, so a still-`pending` row was
-      // never uploaded — drop it locally with no server call.
-      await _db.deleteById(id);
-    }
-    // pendingDeletion: already a tombstone, nothing to do.
+  /// Tombstones the row at once so the note leaves the list immediately,
+  /// then lets the sync worker reconcile with the server. Every delete is
+  /// a tombstone — even a note the server may never have received —
+  /// because a DELETE of an unknown id counts as success, so no copy is
+  /// ever left on the server to be pulled back.
+  Future<void> deleteNote(Note note) async {
+    await _db.upsert(
+      _toCompanion(note.copyWith(syncStatus: SyncStatus.pendingDeletion)),
+    );
+    if (_connectivity.isOnline) unawaited(syncPending());
   }
 
   /// Runs one full sync pass: uploads pending notes, flushes tombstoned
@@ -132,8 +111,12 @@ class NoteRepository {
       for (final row in toUpload) {
         final note = _toDomain(row);
         await _api.upload(note);
-        await _db.upsert(
-          _toCompanion(note.copyWith(syncStatus: SyncStatus.synced)),
+        // Mark synced only while still pending: a delete may have
+        // tombstoned this row mid-upload, and that tombstone must win.
+        await _db.markStatus(
+          row.id,
+          from: SyncStatus.pending.name,
+          to: SyncStatus.synced.name,
         );
       }
       final toDelete = await _db.pendingNotes(SyncStatus.pendingDeletion.name);

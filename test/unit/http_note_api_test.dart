@@ -114,4 +114,17 @@ void main() {
 
     await expectLater(api.fetchAll, throwsA(isA<ApiException>()));
   });
+
+  test('delete treats a 404 as success', () async {
+    final options = RequestOptions(path: '/notes/gone');
+    recorder.failure = DioException.badResponse(
+      statusCode: 404,
+      requestOptions: options,
+      response: Response<dynamic>(requestOptions: options, statusCode: 404),
+    );
+
+    // A note the server never had, or already removed, must not throw —
+    // the sync worker treats the deletion as done.
+    await expectLater(api.delete('gone'), completes);
+  });
 }

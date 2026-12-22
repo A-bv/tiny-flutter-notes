@@ -96,7 +96,7 @@ void main() {
     expect(api.uploaded.single.text, 'Buy milk');
   });
 
-  test('deleteNote drops a never-synced note without the server', () async {
+  test('deleteNote hides a note offline with no server call', () async {
     connectivity.isOnline = false;
     final repo = makeRepository();
     await repo.createNote('Buy milk');
@@ -105,7 +105,7 @@ void main() {
     await repo.deleteNote(note);
 
     expect(await repo.watchNotes().first, isEmpty);
-    expect(api.deleted, isEmpty);
+    expect(api.deleted, isEmpty); // offline: the sync worker hasn't run
   });
 
   test('deleteNote tombstones a synced note and hides it', () async {
@@ -232,12 +232,11 @@ void main() {
     await pumpEventQueue(); // the sync is now parked in the gated upload
     final note = (await repo.watchNotes().first).single;
 
-    final deletion = repo.deleteNote(note);
+    await repo.deleteNote(note);
     // Gone from the list before the upload is even released.
     expect(await repo.watchNotes().first, isEmpty);
 
     uploadGate.complete();
-    await deletion;
     await repo.syncPending();
     await pumpEventQueue();
     expect(await repo.watchNotes().first, isEmpty);

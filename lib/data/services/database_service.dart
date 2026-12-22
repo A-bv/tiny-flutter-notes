@@ -70,11 +70,18 @@ class DatabaseService extends _$DatabaseService {
   /// which server notes this device already has.
   Future<List<LocalNote>> allNotes() => select(localNotes).get();
 
-  /// Returns the row with the given [id], or null if none — the way a
-  /// delete reads a note's current sync status instead of trusting a
-  /// possibly-stale snapshot from the UI.
-  Future<LocalNote?> findById(String id) =>
-      (select(localNotes)..where((n) => n.id.equals(id))).getSingleOrNull();
+  /// Moves the note [id] from the [from] status to [to], but only while it
+  /// is still in [from]. One atomic statement, so a concurrent tombstone
+  /// cannot slip between a read and a write: the sync worker marks a note
+  /// synced with it only while a delete has not tombstoned it mid-upload.
+  Future<void> markStatus(
+    String id, {
+    required String from,
+    required String to,
+  }) =>
+      (update(localNotes)
+            ..where((n) => n.id.equals(id) & n.syncStatus.equals(from)))
+          .write(LocalNotesCompanion(syncStatus: Value(to)));
 }
 
 QueryExecutor _open() => driftDatabase(name: 'field_notes');
