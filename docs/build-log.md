@@ -1,7 +1,7 @@
 # Build log — the test-first build, layer by layer
 
 Field Notes was built **test-first (TDD)**, from the inside out. This file
-maps that build: each behaviour, the layer it belongs to, and, where it
+maps that build: each behavior, the layer it belongs to, and, where it
 matters, the Flutter framework it introduced. The later polish, CI, and
 review commits are summarised at the end, not listed one by one.
 
@@ -25,7 +25,7 @@ Features arrive in pairs, never in one lump:
 | `chore/ci/docs:` | setup, plumbing, documentation (non-TDD) |
 
 So a feature is always **🔴 describe it as a test → 🟢 make it real.** Read the
-history and you can watch each behaviour be specified, then satisfied.
+history and you can watch each behavior be specified, then satisfied.
 
 ## The build order (inside out)
 
@@ -98,7 +98,7 @@ before any screen sits on top of it.
 - 🔴🟢 `skip malformed records when pulling` → one bad note can't break a sync
 - 🔴🟢 `DELETE notes on the server` → remove a note remotely
 - 🔴🟢 `translate dio failures into ApiExceptions` → crashes → friendly messages
-- 🔵 `refactor: extract the dio error mapper and a guard` → *(cleanup, no behaviour change)*
+- 🔵 `refactor: extract the dio error mapper and a guard` → *(cleanup, no behavior change)*
 
 ### ⑥ 🔌 Wiring — Riverpod
 > **Framework: Riverpod** — the leading modern state-management + dependency-
@@ -172,7 +172,7 @@ Everything after the app was functionally complete, to make it a showcase:
 |---|---|---|
 | 🔴 + 🟢 pairs | ~46 | a test, then the code that satisfies it |
 | 🟢 solo | 1 | theming (visual, not unit-tested) |
-| 🔵 refactor | 1 | cleanup, behaviour unchanged |
+| 🔵 refactor | 1 | cleanup, behavior unchanged |
 | setup / ci / docs / chore | ~29 | non-TDD plumbing, polish, docs, and review fixes |
 
 Counts drift as the branch grows; run `git log --oneline` for the exact

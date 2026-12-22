@@ -1,10 +1,10 @@
-# Field Notes — a tiny offline-first notes app, built test-first
+# Field Notes: a tiny offline-first notes app, built test-first
 
 ![Field Notes](.github/field-notes-og.png)
 
 A deliberately small Flutter app with the pieces a real app has: offline
 storage, background sync, networking, theming, accessibility, and a full
-test pyramid. Nearly every behaviour was written **test-first**, one at a
+test pyramid. Nearly every behavior was written **test-first**, one at a
 time, so the git history reads as a step-by-step build you can follow. The
 theme and the commits tagged `(non-TDD)` are the exceptions.
 
@@ -126,10 +126,10 @@ upload still retries, on the next save or at the next launch.
 TDD means building in tiny steps, each the same three-part cycle. The
 git history makes every step visible:
 
-- 🔴 **`test:`** — write one small failing test for a behavior you don't
+- 🔴 **`test:`** write one small failing test for a behavior you don't
   have yet. Run it. It fails, because the code isn't there.
-- 🟢 **`feat:`** — write the least code that makes it pass.
-- 🔵 **`refactor:`** — clean up while the tests stay green.
+- 🟢 **`feat:`** write the least code that makes it pass.
+- 🔵 **`refactor:`** clean up while the tests stay green.
 
 Almost nothing is written unless a test asked for it. The theme (visual,
 not unit-tested) and the infrastructure commits (scaffold, CI, docs,
@@ -189,22 +189,22 @@ check, not yet wired into CI.
 
 ## Trade-offs
 
-- **Riverpod over Bloc** — less boilerplate at this scale, and it does DI
-  *and* state in one tool. Bloc earns its place on a large team that
-  wants explicit event rules.
-- **Drift** for local storage — Isar is abandoned and Hive stalled; Drift
-  is the maintenance-safe reactive database.
-- **A fake backend as the default** — the app is the artifact, not a
-  server. The real dio client is built and tested; `--dart-define`
+- **Riverpod over Bloc**: less boilerplate at this scale, and it does DI
+  *and* state in one tool. Bloc earns its place on a large team that wants
+  explicit event rules.
+- **Drift** for local storage: Isar is abandoned and Hive stalled, so
+  Drift is the maintenance-safe reactive database.
+- **A fake backend as the default**: the app is the artifact, not a
+  server. The real dio client is built and tested, and `--dart-define`
   switches to it.
-- **No edit conflicts, additive pull** — notes are immutable, so there is
-  nothing to merge; the pull only *adds* server notes the device hasn't
+- **No edit conflicts, additive pull**: notes are immutable, so there is
+  nothing to merge. The pull only *adds* server notes the device hasn't
   seen. Cross-device *deletion* needs server-side tombstones, out of scope
   here and documented in [decisions.md](docs/decisions.md).
 
 ## More
 
-- [docs/build-log.md](docs/build-log.md) — the test-first build, layer by layer, and which framework each one introduced.
-- [docs/BUILD_GUIDE.md](docs/BUILD_GUIDE.md) — build this app from scratch, step by step.
-- [docs/decisions.md](docs/decisions.md) — what was deliberately *not* built, and why.
-- [docs/quality-checklist.md](docs/quality-checklist.md) — every element of a high-quality Flutter app, and where this one stands.
+- [docs/build-log.md](docs/build-log.md): the test-first build, layer by layer, and which framework each one introduced.
+- [docs/BUILD_GUIDE.md](docs/BUILD_GUIDE.md): build this app from scratch, step by step.
+- [docs/decisions.md](docs/decisions.md): what was deliberately *not* built, and why.
+- [docs/quality-checklist.md](docs/quality-checklist.md): the elements of a high-quality Flutter app, and where this one stands.
