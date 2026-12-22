@@ -49,7 +49,7 @@ Legend: ✅ covered · ⚠️ partial · ❌ not covered.
 | Unit | real in-memory DB beats mocks | ✅ |
 | Widget | `WidgetTester` pumps real frames | ✅ |
 | Golden | **Alchemist** (golden_toolkit archived) | ✅ |
-| Integration/E2E | `integration_test` | ✅ |
+| Integration/E2E | `integration_test` | ✅ (one flow; needs a device, not run in CI) |
 | Coverage gate | floor in CI | ✅ (85% on hand-written source) |
 
 ## Build & delivery
@@ -67,7 +67,7 @@ Legend: ✅ covered · ⚠️ partial · ❌ not covered.
 | Element | Best practice | Here |
 |---|---|---|
 | Logging | `talker` / `dart:developer` | ⚠️ (`dart:developer`, no remote sink) |
-| Global error handling | `FlutterError.onError` + `PlatformDispatcher.onError` | ✅ (both installed, tested) |
+| Global error handling | `FlutterError.onError` + `PlatformDispatcher.onError` | ✅ (both installed; test checks the async hook returns handled) |
 | Crash reporting | Crashlytics / Sentry | ❌ |
 | Perf practices | `const`, `ListView.builder`, targeted rebuilds | ✅ |
 
@@ -96,7 +96,7 @@ analysis, CI, a README that explains. **→ All ✅ here.**
 
 **🟡 Important — good apps usually have these.** Real networking ✅,
 serialization ✅, offline-first ✅, accessibility ✅ (baseline), golden ✅,
-E2E ✅, global error handling ✅; navigation ⚠️,
+E2E ✅ (not run in CI), global error handling ✅; navigation ⚠️,
 logging ⚠️; auth/secure storage ❌ (only with accounts), i18n ❌,
 responsive ❌, DB migrations ❌ (schema v1 only).
 

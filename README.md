@@ -39,19 +39,29 @@ those paths live needs a real backend (see **Architecture**).
 
 ```bash
 flutter pub get
-dart run build_runner build --delete-conflicting-outputs
 flutter run
 ```
 
 Out of the box the app uses an in-memory fake server, so it runs anywhere
-with zero setup. Point it at a real backend with a build-time define:
+with zero setup. The generated files (`*.g.dart`) are committed, so you
+run the code generator only if you change a model, a provider, or the
+database:
+
+```bash
+dart run build_runner build --delete-conflicting-outputs
+```
+
+Point it at a real backend with a build-time define:
 
 ```bash
 flutter run --dart-define=API_URL=https://your-server
 ```
 
-Nothing above the `NoteApi` seam changes — the fake and the real dio
-client are interchangeable.
+The fake and the real dio client are interchangeable behind the `NoteApi`
+seam. A real backend needs three routes over the note shape
+`{ "id", "text", "createdAt" }`. `GET /notes` returns every note,
+`POST /notes` stores one, and `DELETE /notes/{id}` removes one (a `404`
+is treated as already-removed).
 
 ## Architecture
 

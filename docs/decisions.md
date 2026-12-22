@@ -65,9 +65,8 @@ on purpose:
   earn its place only if the data layer grew richer failure modes — it
   isn't used yet. dartz is abandoned; fpdart's v2 is stalled.
 - **A mocking framework (mockito).** Hand-written fakes (`FakeNoteApi`, a
-  recording dio interceptor) are shorter and have no generated magic at
-  this scale — the same choice the reference project made with its
-  `URLProtocolStub`.
+  recording dio interceptor) are shorter and carry no generated code at
+  this scale.
 
 ## Sync scope — no edit conflicts, additive pull
 
