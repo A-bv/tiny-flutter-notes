@@ -154,6 +154,39 @@ void main() {
     expect(texts, contains('From another device'));
   });
 
+  test('a new repository pulls server notes at startup', () async {
+    api.remote.add(
+      Note(
+        id: 'srv',
+        text: 'from the server',
+        createdAt: DateTime(2026),
+        syncStatus: SyncStatus.synced,
+      ),
+    );
+
+    final repo = makeRepository(); // online, so it syncs at construction
+    await pumpEventQueue();
+
+    final texts = (await repo.watchNotes().first).map((n) => n.text);
+    expect(texts, contains('from the server'));
+  });
+
+  test('after dispose, a connectivity change triggers no sync', () async {
+    connectivity.isOnline = false;
+    final repo = NoteRepository(
+      database: db,
+      api: api,
+      connectivity: connectivity,
+    );
+    await repo.createNote('Buy milk'); // pending while offline
+
+    repo.dispose();
+    connectivity.isOnline = true; // a live repo would flush here
+    await pumpEventQueue();
+
+    expect(api.uploaded, isEmpty); // the connectivity subscription is gone
+  });
+
   test('overlapping sync passes upload a note only once', () async {
     connectivity.isOnline = false;
     final repo = makeRepository();
