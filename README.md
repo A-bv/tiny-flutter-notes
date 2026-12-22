@@ -23,11 +23,11 @@ Write a note; it saves on the device instantly and uploads in the
 background. Delete a note and it disappears at once, reconciling with the
 server later.
 
-The offline-first machinery — queue writes while offline, flush on
-reconnect, restore from the server after a reinstall — is fully built and
-test-covered. In the shipped build it runs against an in-memory fake
-backend and a connectivity signal only the tests flip, so exercising
-those paths live needs a real backend (see **Architecture**).
+The offline-first machinery is built and test-covered: queue writes while
+offline, flush them on reconnect, and restore from the server after a
+reinstall. In the shipped build it runs against an in-memory fake backend
+and a connectivity signal that only the tests flip. Exercising those paths
+live needs a real backend (see **Architecture**).
 
 <p align="center">
   <img src=".github/screenshots/notes-list.png" width="280" alt="Notes list, each note synced from the server">
