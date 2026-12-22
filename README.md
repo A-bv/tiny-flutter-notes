@@ -117,8 +117,9 @@ Two limits to read this by. The default `NoteApi` is an in-memory fake.
 `--dart-define=API_URL` swaps in the real dio client. `ConnectivityService`
 is a manual switch, and nothing in `lib/` flips it, even with `API_URL`
 set. So the sync worker is built and tested, but in the running app the
-offline banner never appears, and a failed upload is retried only when a
-test toggles connectivity.
+offline banner never appears and the reconnect flush never fires, because
+nothing flips `isOnline`. A failed upload still retries, on the next save
+or at the next launch.
 
 ## How it was built with TDD
 
