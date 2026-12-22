@@ -55,48 +55,60 @@ client are interchangeable.
 
 ## Architecture
 
-Two layers plus a shared domain, dependencies pointing inward (the
-official Flutter guidance — MVVM):
+The app has two layers over a shared domain, on the official Flutter
+architecture guidance (MVVM). Dependencies point inward. `ui` depends on
+`data` and on `domain`. `data` depends on `domain`. `domain` depends on
+nothing.
+
+- **ui/** holds the screens and their Riverpod view models. A view decides
+  what to show. A view model decides how state changes.
+- **data/** holds the rules and the sources. `providers.dart` wires the
+  repository and the services. The repository is the offline-first sync
+  worker.
+- **domain/** holds `Note` and its `SyncStatus`. It is plain Dart with no
+  Flutter import.
 
 ```
-  ui/      views + Riverpod view models   (what to show, how state changes)
-   │
-   ▼
-  data/    repository + services          (the rules, the sources of truth)
-   │        ├─ DatabaseService (Drift)    ← the source of truth
-   │        ├─ NoteApi (Fake | Http/dio)  ← the sync seam
-   │        └─ ConnectivityService
-   ▼
-  domain/  Note, SyncStatus               (pure Dart, no Flutter)
+  ui/   screens + Riverpod view models
+   │                                   │
+   │ watches the notes                 │ imports the Note type
+   ▼                                   │
+  data/  providers.dart wires:         │
+   │       NoteRepository       the rules and the sync worker
+   │       DatabaseService      the source of truth for notes (Drift)
+   │       NoteApi              the server seam (FakeNoteApi, or dio)
+   │       ConnectivityService  the online/offline signal
+   │ maps rows to                      │
+   ▼                                   ▼
+  domain/  Note, SyncStatus            (plain Dart, no Flutter)
 ```
 
-And the same layers as a runtime flow — how a note travels, offline-first:
+How a note travels after you tap Save:
 
 ```
    tap "Save"
        │
        ▼
-   view model ──▶ repository ──┬──▶ Drift DB        saved at once as "pending";
-                               │       │            the UI re-renders from the
-                               │       └─▶ stream    database it watches
+   view model ──▶ repository ──┬──▶ Drift DB   saved at once as "pending".
+                               │       │        The list re-renders from the
+                               │       └─▶ stream  database it watches.
                                │
-                               └──▶ NoteApi ──▶ server   in the background:
-                                    (dio)                "pending" ➜ "synced"
-                                    skipped offline, retried on reconnect
+                               └──▶ NoteApi ──▶ server   in the background,
+                                    (dio)                "pending" turns "synced".
 ```
 
-Three rules hold it together: the local database is the source of truth
-(the UI only ever *watches* it, which is what makes the app work
-offline); dependencies point one way (ui → data → domain); and widgets
-hold no logic (a view decides *what* to show, a view model *how state
-changes*, the repository *the rules*).
+What the UI reads. The notes come from the local database. The repository
+exposes them as one stream, and the list watches that stream and renders
+it. The list also watches two separate signals, each its own small
+provider. One is the connectivity state, behind the offline banner. The
+other is the last sync error, behind the sync-failed banner.
 
-Two honest limits to read the diagrams by: the default `NoteApi` is an
-in-memory fake (swapped for the real dio client with
-`--dart-define=API_URL`), and `ConnectivityService` is a manual switch
-that only the tests flip. So the offline banner and sync-on-reconnect are
-proven by the tests, not reachable from the shipped UI — the sync engine
-is real, the way to go offline in the running app isn't built (by scope).
+Two limits to read this by. The default `NoteApi` is an in-memory fake.
+`--dart-define=API_URL` swaps in the real dio client. `ConnectivityService`
+is a manual switch, and nothing in `lib/` flips it, even with `API_URL`
+set. So the sync worker is built and tested, but in the running app the
+offline banner never appears, and a failed upload is retried only when a
+test toggles connectivity.
 
 ## How it was built with TDD
 

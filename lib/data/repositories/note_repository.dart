@@ -9,9 +9,9 @@ import 'package:uuid/uuid.dart';
 /// The single source of truth for notes and the offline-first brain of
 /// the app.
 ///
-/// The UI only ever watches [watchNotes]; the local database is the
-/// source of truth. Writes save locally first, then sync when the
-/// device is online.
+/// The UI reads the notes from [watchNotes] and the latest failure from
+/// [syncErrors]. The local database is where notes live. Writes save
+/// locally first, then sync when the device is online.
 class NoteRepository {
   /// Creates the repository over the on-device [database], [api], and
   /// [connectivity] signal.
@@ -45,7 +45,8 @@ class NoteRepository {
   Stream<String?> get syncErrors => _syncErrors.stream;
 
   /// Streams all notes, newest first, mapped from database rows to the
-  /// shared domain [Note]. The UI subscribes to this and nothing else.
+  /// shared domain [Note]. This is the only place the list reads notes
+  /// from.
   Stream<List<Note>> watchNotes() {
     return _db.watchNotes().map(
       (rows) => rows
