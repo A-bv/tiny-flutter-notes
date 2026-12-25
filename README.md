@@ -171,6 +171,10 @@ emulator with `flutter test integration_test`. CI runs them, gates coverage
 at 85% on hand-written code, and runs the end-to-end on an Android emulator
 in its own job.
 
+The connection state is a plain in-memory switch rather than the device
+plugin, so the widget tests set it directly to exercise the offline and
+sync-failed banners without a device.
+
 Most of the app was written test-first, in small red, green, refactor steps
 you can follow in the git history; a few later changes, such as wiring the
 real connectivity, came with their feature instead. See the
