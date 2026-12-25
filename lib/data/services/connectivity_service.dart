@@ -2,8 +2,8 @@ import 'dart:async';
 
 /// The device's online/offline signal.
 ///
-/// A deliberately tiny surface: a value and a stream. In the running app the
-/// `connectivityService` provider feeds it from `connectivity_plus`; the
+/// A deliberately tiny surface: a value and a stream. In the running app
+/// main() connects it to `connectivity_plus` through `feedConnectivity`; the
 /// tests flip it directly to drive the offline and reconnect paths. Keeping
 /// the plugin out of this class is what makes those paths testable with no
 /// platform channel.
