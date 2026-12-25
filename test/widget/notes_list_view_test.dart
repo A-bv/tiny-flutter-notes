@@ -88,9 +88,20 @@ void main() {
 
       await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
       await tester.pumpAndSettle();
+      // Give a wrongful delete the same chance to land as in the confirm
+      // test, so this test catches it instead of passing on timing.
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await tester.pump();
 
       expect(find.text('Delete this note?'), findsNothing);
       expect(find.text('Buy milk'), findsOneWidget);
+      // The repository hides tombstoned notes, so a surviving note here
+      // proves Cancel did not delete it.
+      final notes = await container
+          .read(noteRepositoryProvider)
+          .watchNotes()
+          .first;
+      expect(notes.map((n) => n.text), contains('Buy milk'));
     });
   });
 
