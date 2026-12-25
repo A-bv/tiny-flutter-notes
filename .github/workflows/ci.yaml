@@ -23,6 +23,14 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      # The generated *.g.dart files are committed. Regenerate them and fail
+      # if anything changed, so a stale commit of generated code cannot slip
+      # through.
+      - name: Check generated files are up to date
+        run: |
+          dart run build_runner build --delete-conflicting-outputs
+          git diff --exit-code
+
       - name: Verify formatting
         run: dart format --output=none --set-exit-if-changed .
 
