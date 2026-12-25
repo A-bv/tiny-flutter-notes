@@ -46,7 +46,7 @@ Every step is the same cycle, and each is its own commit:
 - 🟢 **Green.** Write the least code to pass it.
 - 🔵 **Refactor.** Tidy up while green.
 
-A dependency is added to `pubspec.yaml` only in the cycle whose test
+A dependency is usually added to `pubspec.yaml` in the cycle whose test
 first needs it. Read the commits in order and you'll watch the app, and
 its dependency list, grow one honest step at a time.
 

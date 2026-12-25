@@ -15,7 +15,7 @@ If you only read one doc to judge *how* this was made, read this one.
 
 ## The commit rhythm
 
-Features arrive in pairs, never in one lump:
+Most features arrive in pairs:
 
 | Commit | Adds |
 |---|---|
@@ -24,8 +24,10 @@ Features arrive in pairs, never in one lump:
 | 🔵 `refactor: …` | tidies code while the tests stay green |
 | `chore/ci/docs:` | setup, plumbing, documentation (non-TDD) |
 
-So a feature is always **🔴 describe it as a test → 🟢 make it real.** Read the
-history and you can watch each behavior be specified, then satisfied.
+So a feature is normally **🔴 describe it as a test → 🟢 make it real.** Read
+the history and you can watch each behavior be specified, then satisfied. A
+few later additions, such as wiring the real connectivity plugin, came with
+their feature rather than from a test.
 
 ## The build order (inside out)
 

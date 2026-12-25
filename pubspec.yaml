@@ -7,9 +7,10 @@ version: 1.0.0+1
 environment:
   sdk: ^3.12.2
 
-# Runtime dependencies are added one at a time, exactly when a failing
-# test first needs them — that is the whole point of building this
-# test-first. Entries stay alphabetical to satisfy sort_pub_dependencies.
+# Runtime dependencies were mostly added one at a time, when a failing
+# test first needed them — the spine of this test-first build; a few later
+# ones (e.g. connectivity_plus) came with their feature. Entries stay
+# alphabetical to satisfy sort_pub_dependencies.
 dependencies:
   connectivity_plus: ^6.1.0
   dio: ^5.10.0
