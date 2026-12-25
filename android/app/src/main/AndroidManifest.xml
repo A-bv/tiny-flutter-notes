@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The dio client (release builds with API_URL) needs network access. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="field_notes"
         android:name="${applicationName}"
