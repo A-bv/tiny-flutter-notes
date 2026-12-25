@@ -1,8 +1,6 @@
-# Field Notes: a tiny offline-first notes app, built test-first
+# Field Notes
 
-![Field Notes](.github/field-notes-og.png)
-
-**An offline-first Flutter notes app, built test-first on the official Flutter architecture: small on purpose, yet carrying the pieces a real app has.**
+**A notes app that saves each note on your device first and syncs it to a server in the background, so it keeps working with no connection.**
 
 <p align="center">
   <a href="https://github.com/A-bv/tiny-flutter-notes/actions/workflows/ci.yaml"><img src="https://github.com/A-bv/tiny-flutter-notes/actions/workflows/ci.yaml/badge.svg" alt="CI"></a>
@@ -13,9 +11,10 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-informational" alt="License: MIT"></a>
 </p>
 
-Field Notes keeps your notes on the device first and syncs them in the
-background. It is deliberately tiny, so the whole app stays readable in one
-sitting, yet it exercises the parts a production app has to get right.
+Field Notes is a Flutter app kept deliberately tiny, so the whole codebase
+is readable in one sitting, and built test-first.
+
+![Field Notes](.github/field-notes-og.png)
 
 <p align="center">
   <img src=".github/screenshots/notes-list.png" width="280" alt="Notes list, each note synced from the server">
@@ -25,18 +24,16 @@ sitting, yet it exercises the parts a production app has to get right.
 
 ## Features
 
-- **Offline-first storage.** A note saves to an on-device Drift database at
-  once and the list renders from it, so the app works with no network.
-- **Background sync.** Writes queue while offline and flush on reconnect; a
-  delete disappears immediately and reconciles with the server later.
-- **A real networking seam.** The `NoteApi` seam swaps an in-memory fake for
-  a dio HTTP client with `--dart-define=API_URL=...`.
-- **Connectivity-aware UI.** An offline banner and a sync-failed banner,
-  driven by the device's real connectivity.
-- **Light and dark theming**, following the system brightness.
-- **Accessibility.** Semantic labels and live regions behind the banners.
-- **A full test pyramid.** Unit, widget, golden, and end-to-end tests, with
-  coverage gated in CI.
+- **Local first.** A note is saved on the device the moment you write it,
+  and the list reads straight from there.
+- **Background sync.** Notes written offline upload once the device is back
+  online, and a deleted note disappears at once and is removed from the
+  server later.
+- **Connection-aware.** One banner shows when the device is offline, another
+  when a sync fails.
+- **Light and dark themes**, following the system setting.
+- **Accessible.** Labels and live regions so a screen reader announces the
+  banners.
 
 ## Architecture
 
@@ -148,69 +145,45 @@ flutter pub get
 flutter run
 ```
 
-Out of the box the app uses an in-memory fake server, so it runs anywhere
-with zero setup. The generated files (`*.g.dart`) are committed, so you
-run the code generator only if you change a model, a provider, or the
-database:
+Out of the box it runs against an in-memory fake server, so it needs no
+setup. The generated files (`*.g.dart`) are committed; regenerate them only
+after changing a model, a provider, or the database:
 
 ```bash
 dart run build_runner build --delete-conflicting-outputs
 ```
 
-Point it at a real backend with a build-time define:
+Point it at your own server with a build-time setting:
 
 ```bash
 flutter run --dart-define=API_URL=https://your-server
 ```
 
-The fake and the real dio client are interchangeable behind the `NoteApi`
-seam. A real backend needs three routes over the note shape
-`{ "id", "text", "createdAt" }`. `GET /notes` returns every note,
-`POST /notes` stores one, and `DELETE /notes/{id}` removes one (a `404`
-is treated as already-removed).
+Your server needs three routes; see the [server contract](docs/server-contract.md).
 
-To build this app from scratch, step by step, follow
-[docs/BUILD_GUIDE.md](docs/BUILD_GUIDE.md).
+To build the app from scratch, step by step, follow the
+[build guide](docs/BUILD_GUIDE.md).
 
 ## Tests
 
-The full pyramid. The unit, widget, and golden levels run with
-`flutter test`; the E2E runs on a device or simulator with
-`flutter test integration_test`:
+- **Unit:** the domain, the database, the repository, the serializer, and
+  the view models, against a real in-memory database.
+- **Widget:** each screen state, delete, the banners, and the live regions a
+  screen reader announces.
+- **Golden:** a note row in each sync state.
+- **End-to-end:** writing a note and seeing it in the list, through the
+  running app.
 
-| Level | Tool | What it covers |
-|---|---|---|
-| Unit | `flutter_test` + real in-memory Drift | domain, database, repository, DTO, view models |
-| Widget | `WidgetTester` | every screen state, delete, banners, a11y live regions |
-| Golden | Alchemist | the list item's look, per sync status |
-| E2E | `integration_test` | create-a-note through the real app |
+Run the first three with `flutter test`; run the end-to-end on a device or
+emulator with `flutter test integration_test`. CI runs them, gates coverage
+at 85% on hand-written code, and runs the end-to-end on an Android emulator
+in its own job.
 
-CI runs format → analyze → `flutter test` and **gates coverage at 85% on
-hand-written source** (generated `*.g.dart` excluded). The E2E runs on an
-Android emulator in its own CI job.
-
-Nearly every behavior here was written test-first, in tiny
-red → green → refactor steps (🔴 `test:`, 🟢 `feat:`, 🔵 `refactor:`), so the
-git history reads as a step-by-step build; the theme and the commits tagged
-`(non-TDD)` are the exceptions. 📖 **[Read the full build log →](docs/build-log.md)**
-to follow it layer by layer, with the framework each layer introduced. For
-where this app stands against the marks of a high-quality Flutter app, see
-[docs/quality-checklist.md](docs/quality-checklist.md).
-
-## Trade-offs
-
-- **Riverpod over Bloc**: less boilerplate at this scale, and it does DI
-  *and* state in one tool. Bloc earns its place on a large team that wants
-  explicit event rules.
-- **Drift** for local storage: Isar is abandoned and Hive stalled, so
-  Drift is the maintenance-safe reactive database.
-- **A fake backend as the default**: the app is the artifact, not a
-  server. The real dio client is built and tested, and `--dart-define`
-  switches to it.
-- **No edit conflicts, additive pull**: notes are immutable, so there is
-  nothing to merge. The pull only *adds* server notes the device hasn't
-  seen. Cross-device *deletion* needs server-side tombstones, out of scope
-  here and documented in [decisions.md](docs/decisions.md).
+Most of the app was written test-first, in small red, green, refactor steps
+you can follow in the git history; a few later changes, such as wiring the
+real connectivity, came with their feature instead. See the
+[build log](docs/build-log.md) for the step-by-step story and the
+[quality checklist](docs/quality-checklist.md) for how it measures up.
 
 ## Author
 
