@@ -80,6 +80,7 @@ before any screen sits on top of it.
 - 🔴🟢 `sync in the background after a create` → auto-sync when you write
 - 🔴🟢 `delete a never-synced note locally` → an unsynced note just vanishes
 - 🔴🟢 `tombstone synced deletions and hide them` → hide now, mark for server removal
+  > A later refactor folded these two paths into one: every delete now writes a tombstone and hides the note at once, then the server copy is removed on the next sync. See `note_repository.dart`.
 - 🔴🟢 `flush tombstoned deletions during sync` → actually delete it on the server
 - 🔴🟢 `pull unknown server notes during sync` → download notes the phone hasn't seen
 - 🔴🟢 `serialize sync passes so nothing runs twice` → never do the same work twice

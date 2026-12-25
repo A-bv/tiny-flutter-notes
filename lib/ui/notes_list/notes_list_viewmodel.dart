@@ -17,9 +17,10 @@ class NotesListViewModel extends _$NotesListViewModel {
     return ref.watch(noteRepositoryProvider).watchNotes();
   }
 
-  /// Deletes [note]. The repository decides whether to drop it locally or
-  /// tombstone it for the server; the list updates through the stream, so
-  /// there is nothing to do here afterwards.
+  /// Deletes [note]. The repository tombstones it — marks it for deletion
+  /// and hides it at once — then clears the server copy on the next sync;
+  /// the list updates through the stream, so there is nothing to do here
+  /// afterwards.
   Future<void> delete(Note note) =>
       ref.read(noteRepositoryProvider).deleteNote(note);
 }

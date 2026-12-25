@@ -60,8 +60,9 @@ its dependency list, grow one honest step at a time.
    and the queries the app needs, watch newest-first, upsert, delete,
    read-by-status. Tested against a real in-memory database, not a mock.
 4. **Repository** (`data/repositories/`): the offline-first brain. Create
-   saves locally as pending; sync uploads when online; delete drops or
-   tombstones; a pass pulls unknown server notes; passes are serialized;
+   saves locally as pending; sync uploads when online; delete always
+   tombstones (hides at once, server copy removed on the next sync); a pass
+   pulls unknown server notes; passes are serialized;
    failures are reported; it reconnects and disposes cleanly. Each of
    those is one red/green pair, and `NoteApi` and `ConnectivityService`
    appear exactly when a test first needs them.
