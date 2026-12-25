@@ -65,24 +65,25 @@ ConnectivityService connectivityService(Ref ref) {
 }
 
 /// Connects a [ConnectivityService] to the real device signal from
-/// connectivity_plus: the first check and every later change set
-/// [ConnectivityService.isOnline], which is what lets the repository retry
-/// pending uploads on reconnect. Called once from main() after the binding
-/// is ready; tests skip it and flip the service themselves. Best-effort, so
-/// where the platform channel is unavailable the service keeps its default.
-StreamSubscription<List<ConnectivityResult>> feedConnectivity(
+/// connectivity_plus: it seeds the service with the current state, then
+/// keeps it in step with every later change, which is what lets the
+/// repository retry pending uploads on reconnect. Called once from main()
+/// and awaited, so the first frame already has the real state and an app
+/// launched offline shows the offline banner at once; tests skip it and
+/// flip the service themselves. Best-effort, so where the platform channel
+/// is unavailable the service keeps its default.
+Future<StreamSubscription<List<ConnectivityResult>>> feedConnectivity(
   ConnectivityService service,
-) {
+) async {
   bool isOnline(List<ConnectivityResult> results) =>
       results.any((result) => result != ConnectivityResult.none);
 
   final connectivity = Connectivity();
-  unawaited(
-    connectivity.checkConnectivity().then(
-      (results) => service.isOnline = isOnline(results),
-      onError: (Object _) {},
-    ),
-  );
+  try {
+    service.isOnline = isOnline(await connectivity.checkConnectivity());
+  } on Object catch (_) {
+    // Best-effort: keep the optimistic default when the first check fails.
+  }
   return connectivity.onConnectivityChanged.listen(
     (results) => service.isOnline = isOnline(results),
     onError: (Object _) {},

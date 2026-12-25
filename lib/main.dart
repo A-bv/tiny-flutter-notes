@@ -9,7 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-void main() {
+Future<void> main() async {
   // Needed before touching platform channels like SystemChrome below.
   WidgetsFlutterBinding.ensureInitialized();
   installErrorHandlers();
@@ -20,11 +20,12 @@ void main() {
       DeviceOrientation.portraitUp,
     ]),
   );
-  // Own the provider container here so the real connectivity signal can be
-  // wired into its service before the first frame; tests leave the service
-  // plain. UncontrolledProviderScope hands the app this same container.
+  // Own the provider container here and seed the real connectivity state
+  // into its service before the first frame, so an app launched offline
+  // shows the offline banner at once; tests leave the service plain.
+  // UncontrolledProviderScope hands the app this same container.
   final container = ProviderContainer();
-  feedConnectivity(container.read(connectivityServiceProvider));
+  await feedConnectivity(container.read(connectivityServiceProvider));
   runApp(
     UncontrolledProviderScope(
       container: container,
