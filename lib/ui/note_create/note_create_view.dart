@@ -47,6 +47,8 @@ class _NoteCreateViewState extends ConsumerState<NoteCreateView> {
       }
     });
 
+    final saving = ref.watch(noteCreateViewModelProvider).isLoading;
+
     return Scaffold(
       appBar: AppBar(title: const Text('New note')),
       body: Padding(
@@ -64,7 +66,18 @@ class _NoteCreateViewState extends ConsumerState<NoteCreateView> {
               ),
             ),
             const SizedBox(height: 16),
-            FilledButton(onPressed: _save, child: const Text('Save')),
+            // Rebuilds on each keystroke so Save enables and disables with
+            // the field; it is also disabled while a save is in flight.
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: _controller,
+              builder: (context, value, _) {
+                final canSave = value.text.trim().isNotEmpty && !saving;
+                return FilledButton(
+                  onPressed: canSave ? _save : null,
+                  child: const Text('Save'),
+                );
+              },
+            ),
           ],
         ),
       ),

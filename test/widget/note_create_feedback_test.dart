@@ -57,6 +57,7 @@ void main() {
     expect(find.byType(NoteCreateView), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'Buy milk');
+    await tester.pump(); // let Save enable now that the field has text
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
@@ -67,6 +68,7 @@ void main() {
     await tester.pumpWidget(_app(_FailingViewModel.new));
 
     await tester.enterText(find.byType(TextField), 'Buy milk');
+    await tester.pump(); // let Save enable now that the field has text
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
