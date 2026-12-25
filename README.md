@@ -186,8 +186,8 @@ The full pyramid. The unit, widget, and golden levels run with
 | E2E | `integration_test` | create-a-note through the real app |
 
 CI runs format → analyze → `flutter test` and **gates coverage at 85% on
-hand-written source** (generated `*.g.dart` excluded). The E2E is a local
-check, not yet wired into CI.
+hand-written source** (generated `*.g.dart` excluded). The E2E runs on an
+Android emulator in its own CI job.
 
 Nearly every behavior here was written test-first, in tiny
 red → green → refactor steps (🔴 `test:`, 🟢 `feat:`, 🔵 `refactor:`), so the
