@@ -41,6 +41,15 @@ void main() {
     expect(ids, ['new', 'old']);
   });
 
+  test('watchNotes breaks createdAt ties by id for a stable order', () async {
+    final sameInstant = DateTime(2026, 6, 1, 12, 0, 30);
+    await db.upsert(row('11111111', at: sameInstant));
+    await db.upsert(row('22222222', at: sameInstant));
+
+    final ids = (await db.watchNotes().first).map((r) => r.id).toList();
+    expect(ids, ['22222222', '11111111']);
+  });
+
   test('deleteById removes only the matching note', () async {
     await db.upsert(row('a'));
     await db.upsert(row('b'));
