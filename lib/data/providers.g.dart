@@ -117,11 +117,19 @@ final class NoteApiProvider
 String _$noteApiHash() => r'1235c63ce0f71cf014b692ee6cbce250eb388875';
 
 /// Provides the connectivity signal and disposes it on shutdown.
+///
+/// The service stays a plain toggle so tests can drive it with no platform
+/// channel. The running app connects it to the real device signal by calling
+/// [feedConnectivity] once from main(); see there.
 
 @ProviderFor(connectivityService)
 final connectivityServiceProvider = ConnectivityServiceProvider._();
 
 /// Provides the connectivity signal and disposes it on shutdown.
+///
+/// The service stays a plain toggle so tests can drive it with no platform
+/// channel. The running app connects it to the real device signal by calling
+/// [feedConnectivity] once from main(); see there.
 
 final class ConnectivityServiceProvider
     extends
@@ -132,6 +140,10 @@ final class ConnectivityServiceProvider
         >
     with $Provider<ConnectivityService> {
   /// Provides the connectivity signal and disposes it on shutdown.
+  ///
+  /// The service stays a plain toggle so tests can drive it with no platform
+  /// channel. The running app connects it to the real device signal by calling
+  /// [feedConnectivity] once from main(); see there.
   ConnectivityServiceProvider._()
     : super(
         from: null,
