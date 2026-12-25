@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:field_notes/data/repositories/note_repository.dart';
 import 'package:field_notes/data/services/connectivity_service.dart';
@@ -50,11 +53,40 @@ NoteApi noteApi(Ref ref) {
 }
 
 /// Provides the connectivity signal and disposes it on shutdown.
+///
+/// The service stays a plain toggle so tests can drive it with no platform
+/// channel. The running app connects it to the real device signal by calling
+/// [feedConnectivity] once from main(); see there.
 @Riverpod(keepAlive: true)
 ConnectivityService connectivityService(Ref ref) {
   final service = ConnectivityService();
   ref.onDispose(service.dispose);
   return service;
+}
+
+/// Connects a [ConnectivityService] to the real device signal from
+/// connectivity_plus: the first check and every later change set
+/// [ConnectivityService.isOnline], which is what lets the repository retry
+/// pending uploads on reconnect. Called once from main() after the binding
+/// is ready; tests skip it and flip the service themselves. Best-effort, so
+/// where the platform channel is unavailable the service keeps its default.
+StreamSubscription<List<ConnectivityResult>> feedConnectivity(
+  ConnectivityService service,
+) {
+  bool isOnline(List<ConnectivityResult> results) =>
+      results.any((result) => result != ConnectivityResult.none);
+
+  final connectivity = Connectivity();
+  unawaited(
+    connectivity.checkConnectivity().then(
+      (results) => service.isOnline = isOnline(results),
+      onError: (Object _) {},
+    ),
+  );
+  return connectivity.onConnectivityChanged.listen(
+    (results) => service.isOnline = isOnline(results),
+    onError: (Object _) {},
+  );
 }
 
 /// Provides the repository, wiring the three services together.

@@ -2,11 +2,11 @@ import 'dart:async';
 
 /// The device's online/offline signal.
 ///
-/// Deliberately a simple, app-controlled toggle rather than a real network
-/// monitor. It keeps the app runnable anywhere with zero setup, and the
-/// tests flip it to drive the offline and reconnect paths. Nothing in the
-/// app flips it yet. A production build would back this with
-/// `connectivity_plus` behind the same tiny surface.
+/// A deliberately tiny surface: a value and a stream. In the running app the
+/// `connectivityService` provider feeds it from `connectivity_plus`; the
+/// tests flip it directly to drive the offline and reconnect paths. Keeping
+/// the plugin out of this class is what makes those paths testable with no
+/// platform channel.
 class ConnectivityService {
   /// Creates the signal, [online] by default.
   ConnectivityService({bool online = true}) : _online = online;

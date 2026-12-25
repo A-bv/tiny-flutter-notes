@@ -25,9 +25,11 @@ server later.
 
 The offline-first machinery is built and test-covered: queue writes while
 offline, flush them on reconnect, and restore from the server after a
-reinstall. In the shipped build it runs against an in-memory fake backend
-and a connectivity signal that only the tests flip. Exercising those paths
-live needs a real backend (see **Architecture**).
+reinstall. The connectivity signal comes from the device through
+connectivity_plus, so the offline banner and the resync on reconnect work in
+the running app. The shipped build still talks to an in-memory fake backend
+by default; point it at a real server with `--dart-define=API_URL=...` to
+exercise the upload and restore paths live (see **Architecture**).
 
 <p align="center">
   <img src=".github/screenshots/notes-list.png" width="280" alt="Notes list, each note synced from the server">

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:developer' as developer;
 
+import 'package:field_notes/data/providers.dart';
 import 'package:field_notes/ui/core/theme.dart';
 import 'package:field_notes/ui/notes_list/notes_list_view.dart';
 import 'package:flutter/foundation.dart';
@@ -19,9 +20,17 @@ void main() {
       DeviceOrientation.portraitUp,
     ]),
   );
-  // ProviderScope stores the state of every provider; wrapping the app
-  // in it is what turns Riverpod on.
-  runApp(const ProviderScope(child: FieldNotesApp()));
+  // Own the provider container here so the real connectivity signal can be
+  // wired into its service before the first frame; tests leave the service
+  // plain. UncontrolledProviderScope hands the app this same container.
+  final container = ProviderContainer();
+  feedConnectivity(container.read(connectivityServiceProvider));
+  runApp(
+    UncontrolledProviderScope(
+      container: container,
+      child: const FieldNotesApp(),
+    ),
+  );
 }
 
 /// Installs the two hooks that catch every uncaught error, so none is
