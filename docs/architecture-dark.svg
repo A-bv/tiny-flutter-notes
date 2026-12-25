@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 1040" width="920" height="1040" role="img" aria-labelledby="title desc">
+  <title id="title">Field Notes architecture</title>
+  <desc id="desc">How the app is built, one block per layer, with arrows from each part to the parts it uses. When the app starts, the App starts the Screens and feeds the Connection monitor. Screens send actions to the ViewModel, which reads and saves through the Repository. The Repository reads and writes the Local store, checks the Connection monitor and syncs through the Service. The Service calls the Web API over HTTPS.</desc>
+  <style>
+    .bg { fill: #ffffff; }
+    .band { fill: #f3f5f8; }
+    .card { fill: #ffffff; stroke: #dfe3e8; stroke-width: 1; }
+    .layer { font: 700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #0969da; letter-spacing: 0.1em; }
+    .sub { font: italic 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #6e7781; }
+    .nm { font: 600 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+    .ds { font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #424a53; }
+    .k { font: 700 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; letter-spacing: 0.06em; }
+    .kb { fill: #0969da; } .kp { fill: #8250df; } .kg { fill: #1a7f37; } .ko { fill: #bc4c00; } .kn { fill: #6e7781; }
+    .tn { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #59636e; }
+    .lg { font: 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+    .link { stroke-width: 1.7; fill: none; stroke-linecap: round; }
+    .start { stroke: #ffffff; stroke-width: 1.4; }
+    .go { fill: #1f2328; }
+    .go-t { font: 700 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #ffffff; letter-spacing: 0.06em; }
+    .pill { fill-opacity: 0.11; }
+    .p-kb { fill: #0969da; } .p-kp { fill: #8250df; } .p-kg { fill: #1a7f37; } .p-ko { fill: #bc4c00; } .p-kn { fill: #8c959f; }
+
+    .dash { stroke-dasharray: 7 3; }
+    .hl { font: 700 19px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+    .story { font: 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+    .lbl { font: 600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .lbl-bg { fill: #ffffff; }
+    .store-top { fill: #f6f8fa; stroke: #dfe3e8; stroke-width: 1; }
+
+    .bg { fill: #0d1117; }
+    .band { fill: #151b23; }
+    .card { fill: #0d1117; stroke: #3d444d; }
+    .layer { fill: #4493f8; }
+    .sub { fill: #8c959f; }
+    .nm { fill: #f0f6fc; }
+    .ds { fill: #c9d1d9; }
+    .kb { fill: #4493f8; } .kp { fill: #a371f7; } .kg { fill: #3fb950; } .ko { fill: #f0883e; } .kn { fill: #8c959f; }
+    .tn, .lg { fill: #9198a1; }
+    .go { fill: #f0f6fc; }
+    .go-t { fill: #0d1117; }
+    .start { stroke: #0d1117; }
+    .pill { fill-opacity: 0.2; }
+    .p-kb { fill: #4493f8; } .p-kp { fill: #a371f7; } .p-kg { fill: #3fb950; } .p-ko { fill: #f0883e; } .p-kn { fill: #8c959f; }
+
+    .hl { fill: #f0f6fc; } .story { fill: #9198a1; } .lbl-bg { fill: #0d1117; }
+    .store-top { fill: #151b23; stroke: #3d444d; }
+    .link.c0 { stroke: #39c5cf; } .h-c0 { fill: #39c5cf; } .t-c0 { fill: #39c5cf; } .link.c1 { stroke: #ff7b72; } .h-c1 { fill: #ff7b72; } .t-c1 { fill: #ff7b72; } .link.c2 { stroke: #b8c34a; } .h-c2 { fill: #b8c34a; } .t-c2 { fill: #b8c34a; } .link.c3 { stroke: #f778ba; } .h-c3 { fill: #f778ba; } .t-c3 { fill: #f778ba; } .link.c6 { stroke: #b1a9ff; } .h-c6 { fill: #b1a9ff; } .t-c6 { fill: #b1a9ff; }
+  </style>
+  <defs><marker id="a-c0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="h-c0" d="M0,0 L10,5 L0,10 z"/></marker><marker id="a-c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="h-c1" d="M0,0 L10,5 L0,10 z"/></marker><marker id="a-c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="h-c2" d="M0,0 L10,5 L0,10 z"/></marker><marker id="a-c3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="h-c3" d="M0,0 L10,5 L0,10 z"/></marker><marker id="a-c6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="h-c6" d="M0,0 L10,5 L0,10 z"/></marker><filter id="sh" x="-5%" y="-10%" width="110%" height="130%"><feDropShadow dx="0" dy="1" stdDeviation="1.6" flood-color="#1f2328" flood-opacity="0.07"/></filter></defs>
+  <rect class="bg" x="0" y="0" width="920" height="1040"/>
+  <text class="hl" x="16" y="38">Field Notes · MVVM architecture</text>
+  <text class="story" x="16" y="62">A screen sends what the user does to its ViewModel, which saves through the Repository: on the device first, then on the server.</text>
+  <path class="link c3" d="M16,98 L64,98" marker-end="url(#a-c3)"/><text class="lg" x="74" y="102">A uses B, in the colour of A's card</text>
+  <path class="link dash c2" d="M318,98 L366,98" marker-end="url(#a-c2)"/><text class="lg" x="376" y="102">A sets up B when the app starts</text>
+  <path class="card" d="M618,94 V103 A13,5 0 0 0 644,103 V94"/><ellipse class="store-top" cx="631" cy="94" rx="13" ry="5"/><text class="lg" x="654" y="102">keeps data</text>
+  <rect class="pill p-kb" x="16.0" y="114.5" width="50.5" height="16" rx="8"/><text class="k kb" x="23.0" y="126" textLength="36.5">FILES</text><text class="lg" x="74.5" y="126">the app's own code</text>
+  <rect class="pill p-kp" x="318.0" y="114.5" width="64.7" height="16" rx="8"/><text class="k kp" x="325.0" y="126" textLength="50.7">LIBRARY</text><text class="lg" x="390.7" y="126">imported code the app calls</text>
+  <rect class="pill p-kp" x="618.0" y="114.5" width="78.9" height="16" rx="8"/><text class="k kp" x="625.0" y="126" textLength="64.9">FRAMEWORK</text><text class="lg" x="704.9" y="126">imported code that calls the app</text>
+  <rect class="pill p-ko" x="16.0" y="138.5" width="71.8" height="16" rx="8"/><text class="k ko" x="23.0" y="150" textLength="57.8">LANGUAGE</text><text class="lg" x="95.8" y="150">the language of the code</text>
+  <rect class="pill p-kg" x="318.0" y="138.5" width="43.4" height="16" rx="8"/><text class="k kg" x="325.0" y="150" textLength="29.4">TOOL</text><text class="lg" x="369.4" y="150">builds and runs the app</text>
+  <rect class="pill p-kn" x="618.0" y="138.5" width="71.8" height="16" rx="8"/><text class="k kn" x="625.0" y="150" textLength="57.8">EXTERNAL</text><text class="lg" x="697.8" y="150">a service outside the app</text>
+  <rect class="band" x="100" y="184" width="340" height="160" rx="14"/>
+  <text class="layer" x="116" y="206">ENTRY</text>
+  <text class="sub" x="179.0" y="206">starts the app</text>
+  <rect class="band" x="100" y="384" width="340" height="140" rx="14"/>
+  <text class="layer" x="116" y="406">PRESENTATION</text>
+  <text class="sub" x="250.4" y="406">what the user sees</text>
+  <rect class="band" x="100" y="564" width="340" height="140" rx="14"/>
+  <text class="layer" x="116" y="586">LOGIC</text>
+  <text class="sub" x="179.0" y="586">the work behind each screen</text>
+  <rect class="band" x="100" y="744" width="340" height="120" rx="14"/>
+  <text class="layer" x="116" y="766">DATA</text>
+  <text class="sub" x="168.8" y="766">where the data goes</text>
+  <rect class="band" x="560" y="184" width="340" height="154" rx="14"/>
+  <text class="layer" x="576" y="206">PERSISTENCE</text>
+  <text class="sub" x="700.2" y="206">saved on the device</text>
+  <rect class="band" x="560" y="378" width="340" height="284" rx="14"/>
+  <text class="layer" x="576" y="400">NETWORKING</text>
+  <text class="sub" x="690.0" y="400">talking to the server</text>
+  <rect class="band" x="560" y="702" width="340" height="120" rx="14"/>
+  <text class="layer" x="576" y="724">SERVER</text>
+  <text class="sub" x="649.2" y="724">outside the app</text>
+  <rect class="card" x="108" y="218" width="324" height="116" rx="10" filter="url(#sh)"/>
+  <rect class="h-c2" x="108" y="221" width="4" height="110" rx="2"/>
+  <text class="nm" x="124" y="240">App</text>
+  <rect class="go" x="368" y="226" width="54" height="18" rx="9"/><text class="go-t" x="395" y="238.8" text-anchor="middle" textLength="36">START</text>
+  <text class="ds" x="124" y="260">Starts the app and creates its parts.</text>
+  <rect class="pill p-kb" x="124" y="269.5" width="50.5" height="16" rx="8"/><text class="k kb" x="131" y="281" textLength="36.5">FILES</text><text class="tn" x="182.5" y="281">main.dart</text>
+  <rect class="pill p-kb" x="124" y="289.5" width="50.5" height="16" rx="8"/><text class="k kb" x="131" y="301" textLength="36.5">FILES</text><text class="tn" x="182.5" y="301">data/providers.dart</text>
+  <rect class="pill p-kp" x="124" y="309.5" width="64.7" height="16" rx="8"/><text class="k kp" x="131" y="321" textLength="50.7">LIBRARY</text><text class="tn" x="196.7" y="321">dependency injection library</text>
+  <rect class="card" x="108" y="418" width="324" height="96" rx="10" filter="url(#sh)"/>
+  <rect class="h-c3" x="108" y="421" width="4" height="90" rx="2"/>
+  <text class="nm" x="124" y="440">Screens</text>
+  <text class="ds" x="124" y="460">Show content and open the next screen.</text>
+  <rect class="pill p-kb" x="124" y="469.5" width="50.5" height="16" rx="8"/><text class="k kb" x="131" y="481" textLength="36.5">FILES</text><text class="tn" x="182.5" y="481">ui/*/name_view.dart</text>
+  <rect class="pill p-kp" x="124" y="489.5" width="78.9" height="16" rx="8"/><text class="k kp" x="131" y="501" textLength="64.9">FRAMEWORK</text><text class="tn" x="210.9" y="501">Flutter, Navigator</text>
+  <rect class="card" x="108" y="598" width="324" height="96" rx="10" filter="url(#sh)"/>
+  <rect class="h-c6" x="108" y="601" width="4" height="90" rx="2"/>
+  <text class="nm" x="124" y="620">ViewModel</text>
+  <text class="ds" x="124" y="640">Holds one screen's logic and state.</text>
+  <rect class="pill p-kb" x="124" y="649.5" width="50.5" height="16" rx="8"/><text class="k kb" x="131" y="661" textLength="36.5">FILES</text><text class="tn" x="182.5" y="661">ui/*/name_viewmodel.dart</text>
+  <rect class="pill p-kp" x="124" y="669.5" width="64.7" height="16" rx="8"/><text class="k kp" x="131" y="681" textLength="50.7">LIBRARY</text><text class="tn" x="196.7" y="681">state library</text>
+  <rect class="card" x="108" y="778" width="324" height="76" rx="10" filter="url(#sh)"/>
+  <rect class="h-c1" x="108" y="781" width="4" height="70" rx="2"/>
+  <text class="nm" x="124" y="800">Repository</text>
+  <text class="ds" x="124" y="820">Saves on the device first, then syncs.</text>
+  <rect class="pill p-kb" x="124" y="829.5" width="50.5" height="16" rx="8"/><text class="k kb" x="131" y="841" textLength="36.5">FILES</text><text class="tn" x="182.5" y="841">data/*/name_repository.dart</text>
+  <path class="card" d="M568,230 V316 A162.0,12 0 0 0 892,316 V230 Z" filter="url(#sh)"/>
+  <ellipse class="store-top" cx="730.0" cy="230" rx="162.0" ry="12"/>
+  <text class="nm" x="584" y="254">Local store</text>
+  <text class="ds" x="584" y="274">Keeps saved data on the device.</text>
+  <rect class="pill p-kp" x="584" y="283.5" width="64.7" height="16" rx="8"/><text class="k kp" x="591" y="295" textLength="50.7">LIBRARY</text><text class="tn" x="656.7" y="295">database library</text>
+  <rect class="pill p-kb" x="584" y="303.5" width="50.5" height="16" rx="8"/><text class="k kb" x="591" y="315" textLength="36.5">FILES</text><text class="tn" x="642.5" y="315">data/services/name_service.dart</text>
+  <rect class="card" x="568" y="412" width="324" height="96" rx="10" filter="url(#sh)"/>
+  <rect class="h-c5" x="568" y="415" width="4" height="90" rx="2"/>
+  <text class="nm" x="584" y="434">Connection monitor</text>
+  <text class="ds" x="584" y="454">Tells whether the device is online.</text>
+  <rect class="pill p-kb" x="584" y="463.5" width="50.5" height="16" rx="8"/><text class="k kb" x="591" y="475" textLength="36.5">FILES</text><text class="tn" x="642.5" y="475">data/services/name_service.dart</text>
+  <rect class="pill p-kp" x="584" y="483.5" width="64.7" height="16" rx="8"/><text class="k kp" x="591" y="495" textLength="50.7">LIBRARY</text><text class="tn" x="656.7" y="495">connectivity library</text>
+  <rect class="card" x="568" y="556" width="324" height="96" rx="10" filter="url(#sh)"/>
+  <rect class="h-c0" x="568" y="559" width="4" height="90" rx="2"/>
+  <text class="nm" x="584" y="578">Service</text>
+  <text class="ds" x="584" y="598">Calls the API and decodes its answers.</text>
+  <rect class="pill p-kb" x="584" y="607.5" width="50.5" height="16" rx="8"/><text class="k kb" x="591" y="619" textLength="36.5">FILES</text><text class="tn" x="642.5" y="619">data/services/name_api.dart</text>
+  <rect class="pill p-kp" x="584" y="627.5" width="64.7" height="16" rx="8"/><text class="k kp" x="591" y="639" textLength="50.7">LIBRARY</text><text class="tn" x="656.7" y="639">HTTP library</text>
+  <rect class="card" x="568" y="736" width="324" height="76" rx="10" filter="url(#sh)"/>
+  <text class="nm" x="584" y="758">Web API</text>
+  <text class="ds" x="584" y="778">Provides the data, as JSON over HTTPS.</text>
+  <rect class="pill p-kn" x="584" y="787.5" width="71.8" height="16" rx="8"/><text class="k kn" x="591" y="799" textLength="57.8">EXTERNAL</text><text class="tn" x="663.8" y="799">remote server</text>
+  <path class="link dash c2" d="M383.4,334.0 L383.4,354.0 M383.4,374.0 L383.4,418.0" marker-end="url(#a-c2)"/><circle class="start h-c2" cx="383.4" cy="334.0" r="3.2"/>
+  <path class="link dash c2" d="M432.0,276.0 C523.9,276.0 523.9,337.6 523.9,399.3 M523.9,419.3 C523.9,430.0 523.9,440.8 568.0,440.8" marker-end="url(#a-c2)"/><circle class="start h-c2" cx="432.0" cy="276.0" r="3.2"/>
+  <path class="link c3" d="M383.4,514.0 L383.4,534.0 M383.4,554.0 L383.4,598.0" marker-end="url(#a-c3)"/><circle class="start h-c3" cx="383.4" cy="514.0" r="3.2"/>
+  <path class="link c6" d="M383.4,694.0 L383.4,714.0 M383.4,734.0 L383.4,778.0" marker-end="url(#a-c6)"/><circle class="start h-c6" cx="383.4" cy="694.0" r="3.2"/>
+  <path class="link c1" d="M432.0,793.2 C459.2,793.2 459.2,587.9 459.2,382.5 M459.2,362.5 C459.2,317.8 459.2,273.0 568.0,273.0" marker-end="url(#a-c1)"/><circle class="start h-c1" cx="432.0" cy="793.2" r="3.2"/>
+  <path class="link c1" d="M432.0,816.0 C534.3,816.0 534.3,672.3 534.3,528.5 M534.3,508.5 C534.3,496.3 534.3,484.0 568.0,484.0" marker-end="url(#a-c1)"/><circle class="start h-c1" cx="432.0" cy="816.0" r="3.2"/>
+  <path class="link c1" d="M432.0,838.8 C486.4,838.8 486.4,785.1 486.4,731.4 M486.4,711.4 C486.4,657.7 486.4,604.0 568.0,604.0" marker-end="url(#a-c1)"/><circle class="start h-c1" cx="432.0" cy="838.8" r="3.2"/>
+  <path class="link c0" d="M843.4,652.0 L843.4,672.0 M843.4,692.0 L843.4,736.0" marker-end="url(#a-c0)"/><circle class="start h-c0" cx="843.4" cy="652.0" r="3.2"/>
+  <text class="lbl t-c2" x="383.4" y="367.6" text-anchor="middle">starts</text>
+  <rect class="lbl-bg" x="503.9" y="399.3" width="40.0" height="20.0"/><text class="lbl t-c2" x="523.9" y="412.9" text-anchor="middle">feeds</text>
+  <text class="lbl t-c3" x="383.4" y="547.6" text-anchor="middle">send actions</text>
+  <text class="lbl t-c6" x="383.4" y="727.6" text-anchor="middle">reads and saves</text>
+  <rect class="lbl-bg" x="409.2" y="362.5" width="100.0" height="20.0"/><text class="lbl t-c1" x="459.2" y="376.1" text-anchor="middle">reads and writes</text>
+  <rect class="lbl-bg" x="511.3" y="508.5" width="46.0" height="20.0"/><text class="lbl t-c1" x="534.3" y="522.1" text-anchor="middle">checks</text>
+  <rect class="lbl-bg" x="466.4" y="711.4" width="40.0" height="20.0"/><text class="lbl t-c1" x="486.4" y="725.0" text-anchor="middle">syncs</text>
+  <text class="lbl t-c0" x="843.4" y="685.6" text-anchor="middle">HTTPS</text>
+  <rect class="band" x="16" y="904" width="888" height="120" rx="14"/>
+  <text class="layer" x="32" y="926">PLATFORM</text>
+  <text class="sub" x="125.6" y="926">what everything above is written in and runs on</text>
+  <rect class="card" x="24.0" y="938" width="282.7" height="76" rx="10" filter="url(#sh)"/>
+  <text class="nm" x="40.0" y="960">Language</text>
+  <text class="ds" x="40.0" y="980">All the app's code is Dart.</text>
+  <rect class="pill p-ko" x="40.0" y="989.5" width="71.8" height="16" rx="8"/><text class="k ko" x="47.0" y="1001" textLength="57.8">LANGUAGE</text><text class="tn" x="119.8" y="1001">Dart</text>
+  <rect class="card" x="318.7" y="938" width="282.7" height="76" rx="10" filter="url(#sh)"/>
+  <text class="nm" x="334.7" y="960">Flutter</text>
+  <text class="ds" x="334.7" y="980">Builds the iPhone and Android screens.</text>
+  <rect class="pill p-kp" x="334.7" y="989.5" width="78.9" height="16" rx="8"/><text class="k kp" x="341.7" y="1001" textLength="64.9">FRAMEWORK</text><text class="tn" x="421.6" y="1001">Flutter</text>
+  <rect class="card" x="613.3" y="938" width="282.7" height="76" rx="10" filter="url(#sh)"/>
+  <text class="nm" x="629.3" y="960">Flutter SDK</text>
+  <text class="ds" x="629.3" y="980">Builds, runs and tests the app.</text>
+  <rect class="pill p-kg" x="629.3" y="989.5" width="43.4" height="16" rx="8"/><text class="k kg" x="636.3" y="1001" textLength="29.4">TOOL</text><text class="tn" x="680.7" y="1001">Flutter SDK</text>
+</svg>
