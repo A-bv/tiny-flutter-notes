@@ -31,6 +31,7 @@ void main() {
       await tester.tap(find.byTooltip('New note'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'Buy milk');
+      await tester.pump(); // let Save enable now that the field has text
       await tester.tap(find.text('Save'));
       await Future<void>.delayed(const Duration(milliseconds: 100));
       await tester.pumpAndSettle();
