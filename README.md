@@ -2,11 +2,7 @@
 
 ![Field Notes](.github/field-notes-og.png)
 
-A deliberately small Flutter app with the pieces a real app has: offline
-storage, background sync, networking, theming, accessibility, and a full
-test pyramid. Nearly every behavior was written **test-first**, one at a
-time, so the git history reads as a step-by-step build you can follow. The
-theme and the commits tagged `(non-TDD)` are the exceptions.
+**An offline-first Flutter notes app, built test-first on the official Flutter architecture: small on purpose, yet carrying the pieces a real app has.**
 
 <p align="center">
   <a href="https://github.com/A-bv/tiny-flutter-notes/actions/workflows/ci.yaml"><img src="https://github.com/A-bv/tiny-flutter-notes/actions/workflows/ci.yaml/badge.svg" alt="CI"></a>
@@ -17,19 +13,9 @@ theme and the commits tagged `(non-TDD)` are the exceptions.
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-informational" alt="License: MIT"></a>
 </p>
 
-## What it does
-
-Write a note; it saves on the device instantly and uploads in the
-background. Delete a note and it disappears at once, reconciling with the
-server later.
-
-The offline-first machinery is built and test-covered: queue writes while
-offline, flush them on reconnect, and restore from the server after a
-reinstall. The connectivity signal comes from the device through
-connectivity_plus, so the offline banner and the resync on reconnect work in
-the running app. The shipped build still talks to an in-memory fake backend
-by default; point it at a real server with `--dart-define=API_URL=...` to
-exercise the upload and restore paths live (see **Architecture**).
+Field Notes keeps your notes on the device first and syncs them in the
+background. It is deliberately tiny, so the whole app stays readable in one
+sitting, yet it exercises the parts a production app has to get right.
 
 <p align="center">
   <img src=".github/screenshots/notes-list.png" width="280" alt="Notes list, each note synced from the server">
@@ -37,33 +23,20 @@ exercise the upload and restore paths live (see **Architecture**).
   <img src=".github/screenshots/new-note.png" width="280" alt="The new-note screen">
 </p>
 
-## Run it
+## Features
 
-```bash
-flutter pub get
-flutter run
-```
-
-Out of the box the app uses an in-memory fake server, so it runs anywhere
-with zero setup. The generated files (`*.g.dart`) are committed, so you
-run the code generator only if you change a model, a provider, or the
-database:
-
-```bash
-dart run build_runner build --delete-conflicting-outputs
-```
-
-Point it at a real backend with a build-time define:
-
-```bash
-flutter run --dart-define=API_URL=https://your-server
-```
-
-The fake and the real dio client are interchangeable behind the `NoteApi`
-seam. A real backend needs three routes over the note shape
-`{ "id", "text", "createdAt" }`. `GET /notes` returns every note,
-`POST /notes` stores one, and `DELETE /notes/{id}` removes one (a `404`
-is treated as already-removed).
+- **Offline-first storage.** A note saves to an on-device Drift database at
+  once and the list renders from it, so the app works with no network.
+- **Background sync.** Writes queue while offline and flush on reconnect; a
+  delete disappears immediately and reconciles with the server later.
+- **A real networking seam.** The `NoteApi` seam swaps an in-memory fake for
+  a dio HTTP client with `--dart-define=API_URL=...`.
+- **Connectivity-aware UI.** An offline banner and a sync-failed banner,
+  driven by the device's real connectivity.
+- **Light and dark theming**, following the system brightness.
+- **Accessibility.** Semantic labels and live regions behind the banners.
+- **A full test pyramid.** Unit, widget, golden, and end-to-end tests, with
+  coverage gated in CI.
 
 ## Architecture
 
@@ -123,56 +96,42 @@ set. So the sync worker is built and tested, but in the running app the
 offline banner never appears and the reconnect flush never fires. A failed
 upload still retries, on the next save or at the next launch.
 
-## How it was built with TDD
+## Build & run
 
-TDD means building in tiny steps, each the same three-part cycle. The
-git history makes every step visible:
+Needs Flutter 3.44 or later.
 
-- 🔴 **`test:`** write one small failing test for a behavior you don't
-  have yet. Run it. It fails, because the code isn't there.
-- 🟢 **`feat:`** write the least code that makes it pass.
-- 🔵 **`refactor:`** clean up while the tests stay green.
-
-Almost nothing is written unless a test asked for it. The theme (visual,
-not unit-tested) and the infrastructure commits (scaffold, CI, docs,
-tagged `(non-TDD)`) are the exceptions, so the test-first spine stays
-clear.
-
-Here is one full cycle, *"a sync must do nothing while offline"*:
-
-🔴 the failing test:
-
-```dart
-test('syncPending does nothing while offline', () async {
-  connectivity.isOnline = false;
-  final repo = makeRepository();
-  await repo.createNote('Buy milk');
-
-  await repo.syncPending();
-
-  expect(api.uploaded, isEmpty);
-  expect((await onlyNote()).syncStatus, SyncStatus.pending);
-});
+```bash
+git clone https://github.com/A-bv/tiny-flutter-notes
+cd tiny-flutter-notes
+flutter pub get
+flutter run
 ```
 
-🟢 the code that makes it pass:
+Out of the box the app uses an in-memory fake server, so it runs anywhere
+with zero setup. The generated files (`*.g.dart`) are committed, so you
+run the code generator only if you change a model, a provider, or the
+database:
 
-```dart
-Future<void> syncPending() async {
-  if (!_connectivity.isOnline) return; // ← added
-  ...
-}
+```bash
+dart run build_runner build --delete-conflicting-outputs
 ```
 
-Each collaborator (the note API, connectivity) enters the codebase only
-in the cycle whose test first needs it, so the design is pulled into
-existence by the tests, not sketched up front.
+Point it at a real backend with a build-time define:
 
-📖 **[Read the full build log →](docs/build-log.md)**. It maps the
-test-first build layer by layer, with the framework each layer introduced,
-and is the clearest way to see *how* this was built.
+```bash
+flutter run --dart-define=API_URL=https://your-server
+```
 
-## Testing
+The fake and the real dio client are interchangeable behind the `NoteApi`
+seam. A real backend needs three routes over the note shape
+`{ "id", "text", "createdAt" }`. `GET /notes` returns every note,
+`POST /notes` stores one, and `DELETE /notes/{id}` removes one (a `404`
+is treated as already-removed).
+
+To build this app from scratch, step by step, follow
+[docs/BUILD_GUIDE.md](docs/BUILD_GUIDE.md).
+
+## Tests
 
 The full pyramid. The unit, widget, and golden levels run with
 `flutter test`; the E2E runs on a device or simulator with
@@ -189,6 +148,14 @@ CI runs format → analyze → `flutter test` and **gates coverage at 85% on
 hand-written source** (generated `*.g.dart` excluded). The E2E is a local
 check, not yet wired into CI.
 
+Nearly every behavior here was written test-first, in tiny
+red → green → refactor steps (🔴 `test:`, 🟢 `feat:`, 🔵 `refactor:`), so the
+git history reads as a step-by-step build; the theme and the commits tagged
+`(non-TDD)` are the exceptions. 📖 **[Read the full build log →](docs/build-log.md)**
+to follow it layer by layer, with the framework each layer introduced. For
+where this app stands against the marks of a high-quality Flutter app, see
+[docs/quality-checklist.md](docs/quality-checklist.md).
+
 ## Trade-offs
 
 - **Riverpod over Bloc**: less boilerplate at this scale, and it does DI
@@ -204,9 +171,10 @@ check, not yet wired into CI.
   seen. Cross-device *deletion* needs server-side tombstones, out of scope
   here and documented in [decisions.md](docs/decisions.md).
 
-## More
+## Author
 
-- [docs/build-log.md](docs/build-log.md): the test-first build, layer by layer, and which framework each one introduced.
-- [docs/BUILD_GUIDE.md](docs/BUILD_GUIDE.md): build this app from scratch, step by step.
-- [docs/decisions.md](docs/decisions.md): what was deliberately *not* built, and why.
-- [docs/quality-checklist.md](docs/quality-checklist.md): the elements of a high-quality Flutter app, and where this one stands.
+Built and maintained by [A-bv](https://github.com/A-bv) · [LinkedIn](https://www.linkedin.com/in/bba4).
+
+## License
+
+MIT. See [LICENSE](LICENSE).
