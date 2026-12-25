@@ -58,7 +58,7 @@ void main() {
     });
   });
 
-  testWidgets('tapping delete removes the note', (tester) async {
+  testWidgets('confirming the dialog removes the note', (tester) async {
     await withList(tester, (container) async {
       await container.read(noteRepositoryProvider).createNote('Buy milk');
       await container.read(noteRepositoryProvider).watchNotes().first;
@@ -66,10 +66,31 @@ void main() {
       expect(find.text('Buy milk'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Delete note'));
+      await tester.pumpAndSettle();
+      expect(find.text('Delete this note?'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
       await Future<void>.delayed(const Duration(milliseconds: 50));
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(find.text('Buy milk'), findsNothing);
+    });
+  });
+
+  testWidgets('cancelling the dialog keeps the note', (tester) async {
+    await withList(tester, (container) async {
+      await container.read(noteRepositoryProvider).createNote('Buy milk');
+      await container.read(noteRepositoryProvider).watchNotes().first;
+      await tester.pump();
+
+      await tester.tap(find.byTooltip('Delete note'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Delete this note?'), findsNothing);
+      expect(find.text('Buy milk'), findsOneWidget);
     });
   });
 

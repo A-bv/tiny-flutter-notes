@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:field_notes/data/providers.dart';
 import 'package:field_notes/domain/models/note.dart';
 import 'package:field_notes/ui/note_create/note_create_view.dart';
@@ -41,7 +43,7 @@ class NotesListView extends ConsumerWidget {
               AsyncData(:final value) => _NotesBody(
                 notes: value,
                 onDelete: (note) =>
-                    ref.read(notesListViewModelProvider.notifier).delete(note),
+                    unawaited(_confirmDelete(context, ref, note)),
               ),
               AsyncError() => const _ErrorState(),
               _ => const Center(child: CircularProgressIndicator()),
@@ -50,6 +52,35 @@ class NotesListView extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  /// Confirms before deleting: a delete is irreversible here, so the note
+  /// goes only if the user accepts. Cancelling leaves it untouched.
+  Future<void> _confirmDelete(
+    BuildContext context,
+    WidgetRef ref,
+    Note note,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete this note?'),
+        content: const Text('This cannot be undone.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed ?? false) {
+      await ref.read(notesListViewModelProvider.notifier).delete(note);
+    }
   }
 }
 
