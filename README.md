@@ -64,10 +64,10 @@ On the diagram, the Screens are the Views.
 | Role | Kind | Name |
 | --- | --- | --- |
 | App | `LIBRARY` | dependency injection library: [Riverpod](https://pub.dev/packages/flutter_riverpod), with [riverpod_annotation](https://pub.dev/packages/riverpod_annotation) |
-|  | `LIBRARY` | connectivity library: [connectivity_plus](https://pub.dev/packages/connectivity_plus) |
 | ViewModel | `LIBRARY` | state library: Riverpod too |
 | Repository | `LIBRARY` | [uuid](https://pub.dev/packages/uuid), for a note's id |
 | Local store | `LIBRARY` | database library: [Drift](https://pub.dev/packages/drift), with [drift_flutter](https://pub.dev/packages/drift_flutter) |
+| Connection monitor | `LIBRARY` | connectivity library: [connectivity_plus](https://pub.dev/packages/connectivity_plus) |
 | Service | `LIBRARY` | HTTP library: [dio](https://pub.dev/packages/dio) |
 | Web API | `EXTERNAL` | a notes server of your own, given with `API_URL` |
 
