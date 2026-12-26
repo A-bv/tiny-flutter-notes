@@ -24,7 +24,10 @@ Field Notes is a Flutter app kept deliberately tiny, so the whole codebase is re
 - **Background sync:** notes written offline upload once the device is back online. A deleted note disappears at once and is removed from the server later.
 - **Connection-aware:** one banner shows when the device is offline, another when a sync fails.
 - **Light and dark themes:** they follow the system setting.
-- **Accessible:** a screen reader announces the banners.
+
+## Interface
+
+- **Accessibility:** a tested baseline, not reviewed against WCAG 2.1 AA. A screen reader announces the banners, and the icon buttons have spoken names. Known limit: the app stays in portrait. Contrast, large text and keyboard use were not checked.
 
 ## Architecture
 
