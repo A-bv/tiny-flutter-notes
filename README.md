@@ -25,10 +25,6 @@ Field Notes is a Flutter app kept deliberately tiny, so the whole codebase is re
 - **Connection-aware:** one banner shows when the device is offline, another when a sync fails.
 - **Light and dark themes:** they follow the system setting.
 
-## Interface
-
-- **Accessibility:** a tested baseline, not reviewed against WCAG 2.1 AA. A screen reader announces the banners, and the icon buttons have spoken names. Known limit: the app stays in portrait. Contrast, large text and keyboard use were not checked.
-
 ## Architecture
 
 The app follows MVVM (Model, View, ViewModel) with a Repository, as the official [Flutter architecture guide](https://docs.flutter.dev/app-architecture/guide) describes it:
@@ -155,6 +151,14 @@ To build the app from scratch, step by step, follow the [build guide](docs/BUILD
 - **Run:** `flutter test` for the first three, and `flutter test integration_test` on a device or emulator for the last one.
 
 Most of the app was written test-first, in small steps you can follow in the git history and the [build log](docs/build-log.md). The [quality checklist](docs/quality-checklist.md) shows how it measures up.
+
+## Accessibility
+
+**Grade: 1/3.** Some checks done, no full WCAG 2.1 AA review.
+
+- **Works:** a screen reader announces the banners, and the icon buttons have spoken names.
+- **To fix:** the app stays in portrait.
+- **Not checked:** contrast, large text, keyboard use and Reduce Motion.
 
 ## Author
 
