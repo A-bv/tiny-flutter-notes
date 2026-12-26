@@ -1,18 +1,15 @@
 # Field Notes
 
-**A notes app that saves each note on your device first and syncs it to a server in the background, so it keeps working with no connection.**
+**Write notes with no connection: each one is saved on your device first, then synced to a server in the background.**
 
-<p align="center">
-  <a href="https://github.com/A-bv/tiny-flutter-notes/actions/workflows/ci.yaml"><img src="https://github.com/A-bv/tiny-flutter-notes/actions/workflows/ci.yaml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/Flutter-3.44-02569B?logo=flutter&logoColor=white" alt="Flutter 3.44">
-  <img src="https://img.shields.io/badge/platform-iOS%20%7C%20Android-8A8A8A" alt="Platform iOS | Android">
-  <img src="https://img.shields.io/badge/coverage-%E2%89%A585%25-2ea043" alt="Coverage at least 85 percent">
-  <a href="https://pub.dev/packages/very_good_analysis"><img src="https://img.shields.io/badge/style-very__good__analysis-B22C89" alt="style: very good analysis"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-lightgrey" alt="License: MIT"></a>
-</p>
+[![CI](https://github.com/A-bv/tiny-flutter-notes/actions/workflows/ci.yaml/badge.svg)](https://github.com/A-bv/tiny-flutter-notes/actions/workflows/ci.yaml)
+![Flutter 3.44](https://img.shields.io/badge/Flutter-3.44-02569B?logo=flutter&logoColor=white)
+![iOS | Android](https://img.shields.io/badge/platform-iOS%20%7C%20Android-8A8A8A)
+![Coverage at least 85%](https://img.shields.io/badge/coverage-%E2%89%A585%25-2ea043)
+[![style: very good analysis](https://img.shields.io/badge/style-very__good__analysis-B22C89)](https://pub.dev/packages/very_good_analysis)
+[![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey)](LICENSE)
 
-Field Notes is a Flutter app kept deliberately tiny, so the whole codebase
-is readable in one sitting, and built test-first.
+Field Notes is a Flutter app kept deliberately tiny, so the whole codebase is readable in one sitting.
 
 ![Field Notes](.github/field-notes-og.png)
 
@@ -24,16 +21,10 @@ is readable in one sitting, and built test-first.
 
 ## Features
 
-- **Local first.** A note is saved on the device the moment you write it,
-  and the list reads straight from there.
-- **Background sync.** Notes written offline upload once the device is back
-  online, and a deleted note disappears at once and is removed from the
-  server later.
-- **Connection-aware.** One banner shows when the device is offline, another
-  when a sync fails.
-- **Light and dark themes**, following the system setting.
-- **Accessible.** Labels and live regions so a screen reader announces the
-  banners.
+- **Background sync:** notes written offline upload once the device is back online. A deleted note disappears at once and is removed from the server later.
+- **Connection-aware:** one banner shows when the device is offline, another when a sync fails.
+- **Light and dark themes:** they follow the system setting.
+- **Accessible:** a screen reader announces the banners.
 
 ## Architecture
 
@@ -128,7 +119,7 @@ On the diagram, the Screens are the Views.
 
 ## Build & run
 
-Needs Flutter 3.44 or later.
+Requires Flutter 3.44 or later.
 
 ```bash
 git clone https://github.com/A-bv/tiny-flutter-notes
@@ -137,49 +128,30 @@ flutter pub get
 flutter run
 ```
 
-Out of the box it runs against an in-memory fake server, so it needs no
-setup. The generated files (`*.g.dart`) are committed; regenerate them only
-after changing a model, a provider, or the database:
+It runs against an in-memory fake server, so it needs no setup. The generated files (`*.g.dart`) are committed. Regenerate them only after changing a model, a provider or the database:
 
 ```bash
 dart run build_runner build --delete-conflicting-outputs
 ```
 
-Point it at your own server with a build-time setting:
+To use your own server, which needs the three routes of the [server contract](docs/server-contract.md):
 
 ```bash
 flutter run --dart-define=API_URL=https://your-server
 ```
 
-Your server needs three routes; see the [server contract](docs/server-contract.md).
-
-To build the app from scratch, step by step, follow the
-[build guide](docs/BUILD_GUIDE.md).
+To build the app from scratch, step by step, follow the [build guide](docs/BUILD_GUIDE.md).
 
 ## Tests
 
-- **Unit:** the domain, the database, the repository, the serializer, and
-  the view models, against a real in-memory database.
-- **Widget:** each screen state, delete, the banners, and the live regions a
-  screen reader announces.
-- **Golden:** a note row in each sync state.
-- **End-to-end:** writing a note and seeing it in the list, through the
-  running app.
+- **Unit tests:** the domain, the database, the repository, the serializer and the view models, against a real in-memory database.
+- **Widget tests:** each screen state, delete, the banners, and what a screen reader announces.
+- **Golden tests:** a note row in each sync state, compared with a recorded picture.
+- **End-to-end test:** writing a note and seeing it in the list, through the running app.
+- **CI:** it runs all of them, the last one on an Android emulator, and fails when less than 85% of the hand-written code is covered.
+- **Run:** `flutter test` for the first three, and `flutter test integration_test` on a device or emulator for the last one.
 
-Run the first three with `flutter test`; run the end-to-end on a device or
-emulator with `flutter test integration_test`. CI runs them, gates coverage
-at 85% on hand-written code, and runs the end-to-end on an Android emulator
-in its own job.
-
-The connection state is a plain in-memory switch rather than the device
-plugin, so the widget tests set it directly to exercise the offline and
-sync-failed banners without a device.
-
-Most of the app was written test-first, in small red, green, refactor steps
-you can follow in the git history; a few later changes, such as wiring the
-real connectivity, came with their feature instead. See the
-[build log](docs/build-log.md) for the step-by-step story and the
-[quality checklist](docs/quality-checklist.md) for how it measures up.
+Most of the app was written test-first, in small steps you can follow in the git history and the [build log](docs/build-log.md). The [quality checklist](docs/quality-checklist.md) shows how it measures up.
 
 ## Author
 
